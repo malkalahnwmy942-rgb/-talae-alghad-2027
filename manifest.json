@@ -1,0 +1,19 @@
+{
+  "name": "بوابة طلائع الغد الذكية 2027",
+  "short_name": "طلائع الغد",
+  "description": "منظومة الابتكار التقني لمدارس طلائع الغد — البوابة الذكية، مدينة الألعاب، والواقع المعزز",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#3B0A3C",
+  "theme_color": "#3B0A3C",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

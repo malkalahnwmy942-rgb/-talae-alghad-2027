@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>طلائع الغد عبر الزمن – الواقع المعزز لمسيرة المدرسة (AR)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Cairo', 'system-ui', 'sans-serif'] },
+          colors: {
+            plum: {
+              200: '#E2C7E6',
+              300: '#C798CE',
+              700: '#4A0E4E',
+              800: '#3B0A3C',
+              900: '#240526',
+              950: '#120214',
+            },
+            gold: {
+              200: '#F3E3A8',
+              300: '#E8C967',
+              400: '#D4AF37',
+              500: '#B58E1B',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      font-family: 'Cairo', system-ui, sans-serif;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background: #120214;
+      color: #F8FAFC;
+      min-height: 100vh;
+    }
+    .gold-ring {
+      background: linear-gradient(135deg, #F3E3A8 0%, #D4AF37 50%, #916D12 100%);
+      padding: 2.5px;
+    }
+    .gold-btn {
+      background: linear-gradient(135deg, #F3E3A8 0%, #D4AF37 55%, #B58E1B 100%);
+      color: #1A031B;
+    }
+    .glass-hud {
+      background: rgba(24, 4, 26, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(212, 175, 55, 0.32);
+    }
+    .ar-stage {
+      background: radial-gradient(circle at 50% 45%, #3B0A3C 0%, #1B041D 60%, #0C010D 100%);
+    }
+    .ar-reticle {
+      pointer-events: none;
+      border: 1.5px dashed rgba(212, 175, 55, 0.4);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+  <!-- Toast Container -->
+  <div id="toast-box" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none flex flex-col gap-2"></div>
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-40 bg-plum-950/90 border-b border-gold-400/30 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-3 py-2 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="gold-ring rounded-full shrink-0">
+          <img src="data:image/jpeg;base64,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" alt="شعار طلائع الغد" class="w-9 h-9 rounded-full object-cover bg-plum-950" />
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm md:text-base font-black text-white truncate">طلائع الغد عبر الزمن (AR)</h1>
+          <p class="text-[10px] md:text-[11px] text-gold-300 font-bold truncate">الواقع المعزز لمسيرة المدرسة • نتعلم • نتميز • نتقدم</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" id="btn-ar-camera" class="px-3 py-1.5 rounded-xl gold-btn font-black text-xs flex items-center gap-1.5 shadow-lg active:scale-95 transition-all">
+          <i data-lucide="camera" class="w-4 h-4"></i>
+          <span id="ar-cam-label">تفعيل كاميرا AR</span>
+        </button>
+        <button type="button" id="btn-add-milestone" class="p-2 rounded-xl bg-plum-800 hover:bg-plum-700 border border-gold-400/30 text-gold-300 transition-all" title="إضافة محطة تاريخية">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+        </button>
+        <button type="button" id="btn-judge-ar" class="p-2 rounded-xl bg-plum-800 hover:bg-plum-700 border border-gold-400/30 text-gold-300 transition-all" title="بطاقة التحكيم">
+          <i data-lucide="award" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main AR Viewport + Timeline Interface -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3 py-3 flex flex-col gap-3">
+
+    <!-- 3D / AR Interactive Stage -->
+    <div id="ar-viewport" class="relative w-full h-[54vh] min-h-[340px] max-h-[520px] rounded-3xl overflow-hidden border-2 border-gold-400/40 ar-stage shadow-2xl select-none">
+      <!-- Live Camera Feed (Hidden until AR Camera Activated) -->
+      <video id="ar-video" autoplay playsinline muted class="hidden absolute inset-0 w-full h-full object-cover"></video>
+
+      <!-- Transparent Three.js 3D Hologram Canvas -->
+      <canvas id="ar-canvas" class="relative z-10 w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+
+      <!-- AR Status Badge (Top Right) -->
+      <div class="absolute top-3 right-3 z-20 flex items-center gap-2">
+        <span id="ar-status-pill" class="glass-hud px-3 py-1 rounded-full text-[11px] font-extrabold text-gold-200 flex items-center gap-1.5">
+          <span id="ar-status-dot" class="w-2 h-2 rounded-full bg-gold-400 animate-pulse"></span>
+          <span id="ar-status-text">وضع الهولوجرام التفاعلي 3D</span>
+        </span>
+      </div>
+
+      <!-- 3D Touch Hint (Top Left) -->
+      <div class="absolute top-3 left-3 z-20 glass-hud px-2.5 py-1 rounded-full text-[10px] font-bold text-plum-200 flex items-center gap-1">
+        <i data-lucide="move-3d" class="w-3.5 h-3.5 text-gold-300"></i>
+        <span>اسحب لتدوير المجسم 360°</span>
+      </div>
+
+      <!-- Floating AR Controls (Left Side) -->
+      <div class="absolute left-3 top-1/2 -translate-y-1/2 z-20 flex flex-col gap-2">
+        <button type="button" id="btn-zoom-in" class="glass-hud w-9 h-9 rounded-xl flex items-center justify-center text-gold-300 hover:bg-plum-800 active:scale-95 transition-all" title="تكبير المجسم">
+          <i data-lucide="zoom-in" class="w-4 h-4"></i>
+        </button>
+        <button type="button" id="btn-zoom-out" class="glass-hud w-9 h-9 rounded-xl flex items-center justify-center text-gold-300 hover:bg-plum-800 active:scale-95 transition-all" title="تصغير المجسم">
+          <i data-lucide="zoom-out" class="w-4 h-4"></i>
+        </button>
+        <button type="button" id="btn-autorotate" class="glass-hud w-9 h-9 rounded-xl flex items-center justify-center text-emerald-300 hover:bg-plum-800 active:scale-95 transition-all" title="تدوير تلقائي">
+          <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+        </button>
+        <button type="button" id="btn-snapshot" class="glass-hud w-9 h-9 rounded-xl flex items-center justify-center text-gold-200 hover:bg-plum-800 active:scale-95 transition-all" title="التقاط لقطة AR">
+          <i data-lucide="aperture" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Floating Milestone HUD Card (Bottom Overlay inside AR Stage) -->
+      <div class="absolute bottom-3 inset-x-3 z-20 glass-hud rounded-2xl p-3.5 md:p-4 shadow-xl">
+        <div class="flex items-start justify-between gap-2">
+          <div class="space-y-1 min-w-0 flex-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="hud-era" class="px-2.5 py-0.5 rounded-full bg-gold-400 text-plum-950 font-black text-[10px]">المحطة 1</span>
+              <span id="hud-model-tag" class="text-[10px] font-bold text-gold-200">مجسم ثلاثي الأبعاد: كتاب العلم الذهبي</span>
+            </div>
+            <h2 id="hud-title" class="text-sm md:text-lg font-black text-white leading-snug">التأسيس وانطلاقة الرسالة</h2>
+            <p id="hud-desc" class="text-xs text-plum-200 leading-relaxed"></p>
+          </div>
+          <button type="button" id="btn-speak" class="shrink-0 px-3 py-2 rounded-xl bg-plum-800 hover:bg-plum-700 border border-gold-400/40 text-gold-200 text-xs font-extrabold flex items-center gap-1.5 active:scale-95 transition-all" title="الراوي الصوتي">
+            <i id="speak-icon" data-lucide="volume-2" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">استمع</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Interactive Time Travel Strip -->
+    <div class="glass-hud rounded-3xl p-3.5 md:p-4 space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="text-xs md:text-sm font-black text-gold-200 flex items-center gap-1.5">
+          <i data-lucide="clock" class="w-4 h-4 text-gold-400"></i>
+          <span>الخط الزمني التفاعلي لمسيرة طلائع الغد (اضغط للتنقل عبر الزمن)</span>
+        </h3>
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="btn-prev-era" class="px-2.5 py-1 rounded-lg bg-plum-800 hover:bg-plum-700 text-xs font-bold text-gold-200">السابق</button>
+          <button type="button" id="btn-next-era" class="px-2.5 py-1 rounded-lg gold-btn text-xs font-black">التالي ←</button>
+        </div>
+      </div>
+
+      <div id="timeline-cards" class="flex items-stretch gap-2.5 overflow-x-auto no-scrollbar pb-1"></div>
+    </div>
+
+  </main>
+
+  <!-- Modal: Add Real School Milestone -->
+  <div id="modal-milestone" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-hud rounded-3xl max-w-md w-full p-5 space-y-3.5 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-black text-base text-gold-300">إضافة محطة حقيقية في مسيرة المدرسة</h3>
+        <button type="button" id="btn-close-ms" class="p-1 text-plum-300 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form id="form-milestone" class="space-y-3">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label for="ms-era" class="block text-[11px] font-bold text-gold-200 mb-1">السنة / الحقبة</label>
+            <input id="ms-era" type="text" required placeholder="مثال: عام 2025" class="w-full px-3 py-2 rounded-xl bg-plum-950 border border-plum-700 text-xs text-white focus:outline-none focus:border-gold-400" />
+          </div>
+          <div>
+            <label for="ms-shape" class="block text-[11px] font-bold text-gold-200 mb-1">المجسم ثلاثي الأبعاد</label>
+            <select id="ms-shape" class="w-full px-3 py-2 rounded-xl bg-plum-950 border border-plum-700 text-xs text-white focus:outline-none focus:border-gold-400">
+              <option value="trophy">كأس التميز الذهبي</option>
+              <option value="book">كتاب العلم المفتوح</option>
+              <option value="campus">برجا الفروع</option>
+              <option value="atom">ذرة الابتكار AI</option>
+              <option value="portal">بوابة المستقبل</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label for="ms-title" class="block text-[11px] font-bold text-gold-200 mb-1">عنوان المحطة أو الإنجاز</label>
+          <input id="ms-title" type="text" required placeholder="مثال: تكريم أوائل الثانوية العامة" class="w-full px-3 py-2 rounded-xl bg-plum-950 border border-plum-700 text-xs text-white focus:outline-none focus:border-gold-400" />
+        </div>
+        <div>
+          <label for="ms-desc" class="block text-[11px] font-bold text-gold-200 mb-1">قصة المحطة (يقرؤها الراوي الصوتي)</label>
+          <textarea id="ms-desc" rows="2" required placeholder="اكتب وصفاً موجزاً لهذا الإنجاز..." class="w-full px-3 py-2 rounded-xl bg-plum-950 border border-plum-700 text-xs text-white focus:outline-none focus:border-gold-400"></textarea>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl gold-btn font-black text-xs">إضافة للخط الزمني بالواقع المعزز</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: AR Snapshot Preview -->
+  <div id="modal-snap" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-hud rounded-3xl max-w-md w-full p-4 space-y-3 shadow-2xl text-center">
+      <div class="flex items-center justify-between">
+        <h3 class="font-black text-sm text-gold-300">لقطة تذكارية – طلائع الغد عبر الزمن (AR)</h3>
+        <button type="button" id="btn-close-snap" class="p-1 text-plum-300 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <img id="snap-img" src="" alt="لقطة الواقع المعزز" class="w-full rounded-2xl border border-gold-400/40" />
+      <div class="flex items-center justify-center gap-2">
+        <a id="snap-download" download="talae_alghad_ar_snapshot.png" href="data:image/png;base64," class="px-5 py-2 rounded-xl gold-btn font-black text-xs">حفظ الصورة على الجوال</a>
+        <button type="button" id="btn-ok-snap" class="px-4 py-2 rounded-xl bg-plum-800 text-xs font-bold text-white">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Judge Card -->
+  <div id="modal-judge" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-hud rounded-3xl max-w-lg w-full p-5 space-y-3.5 shadow-2xl max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="font-black text-base text-gold-300">بطاقة التحكيم – طلائع الغد عبر الزمن (AR)</h3>
+        <button type="button" id="btn-close-judge" class="p-1 text-plum-300 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="space-y-2.5 text-xs text-plum-200 leading-relaxed">
+        <div class="p-3 rounded-2xl bg-plum-950/70 border border-plum-800">
+          <p class="font-extrabold text-gold-300 mb-1">1. واقع معزز حقيقي في المتصفح (WebAR + Three.js)</p>
+          <p>يدمج التطبيق بث الكاميرا الخلفية الحقيقية للجوال مع طبقة مجسمات ثلاثية الأبعاد مبرمجة بـ <strong>Three.js</strong>، مع وضع هولوجرام ثلاثي الأبعاد تلقائي عند عدم تفعيل الكاميرا لضمان عمل المشروع في كل الظروف.</p>
+        </div>
+        <div class="p-3 rounded-2xl bg-plum-950/70 border border-plum-800">
+          <p class="font-extrabold text-gold-300 mb-1">2. سرد تفاعلي لمسيرة المدرسة والمرشد الصوتي</p>
+          <p>ينقل الزائر عبر 5 محطات زمنية بمجسمات 3D مخصصة (كتاب العلم، برجا البنين والبنات، كأس التفوق، ذرة الذكاء الاصطناعي، وبوابة رؤية 2030) مع راوٍ صوتي عربي والتقاط لقطات AR تذكارية.</p>
+        </div>
+        <div class="p-3 rounded-2xl bg-plum-950/70 border border-plum-800">
+          <p class="font-extrabold text-gold-300 mb-1">3. قابلية التحديث المباشر</p>
+          <p>يمكن لإدارة المدرسة أو الطالب إضافة محطات وتواريخ وإنجازات جديدة فوراً من زر (+) داخل التطبيق لتظهر بمجسم ثلاثي الأبعاد مباشر.</p>
+        </div>
+      </div>
+      <div class="flex justify-end">
+        <button type="button" id="btn-ok-judge" class="px-5 py-2 rounded-xl gold-btn font-black text-xs">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      function loadStore(k, fb) {
+        try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch (e) { return fb; }
+      }
+      function saveStore(k, v) {
+        try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
+      }
+
+      function toast(msg, type) {
+        const box = document.getElementById('toast-box');
+        if (!box) return;
+        const cls = type === 'win' ? 'bg-emerald-600 border-emerald-300 text-white' :
+                    type === 'warn' ? 'bg-amber-600 border-amber-300 text-white' :
+                    'bg-plum-800 border-gold-400/60 text-gold-200';
+        const el = document.createElement('div');
+        el.className = 'pointer-events-auto px-4 py-2.5 rounded-2xl border shadow-xl text-xs font-extrabold text-center ' + cls;
+        el.textContent = msg;
+        box.appendChild(el);
+        setTimeout(function () { el.remove(); }, 2800);
+      }
+
+      const DEFAULT_MILESTONES = [
+        {
+          id: 'm1',
+          era: 'المحطة 1 • الانطلاقة',
+          title: 'التأسيس وبذرة طلائع الغد',
+          desc: 'انطلقت مدارس طلائع الغد برسالة تربوية واضحة تجمع بين الأصالة والتميز العلمي تحت شعارها الخالد: نتعلم • نتميز • نتقدم.',
+          shape: 'book',
+          modelLabel: 'مجسم 3D: كتاب العلم والقلم الذهبي'
+        },
+        {
+          id: 'm2',
+          era: 'المحطة 2 • التوسع',
+          title: 'فرع البنين وفرع البنات والمراحل الأربع',
+          desc: 'توسعت المسيرة التعليمية لتضم فرع البنين وفرع البنات وتحتضن جميع المراحل الدراسية: التمهيدي، الابتدائي، الأساسي، والثانوي.',
+          shape: 'campus',
+          modelLabel: 'مجسم 3D: برجا الفروع وجسر المعرفة'
+        },
+        {
+          id: 'm3',
+          era: 'المحطة 3 • الحصاد',
+          title: 'التميز الأكاديمي وحصد المراكز الأولى',
+          desc: 'تخرجت أجيال متفوقة حققت أعلى الدرجات العلمية ورفعت اسم طلائع الغد في المسابقات الثقافية والعلمية.',
+          shape: 'trophy',
+          modelLabel: 'مجسم 3D: كأس التفوق الذهبي'
+        },
+        {
+          id: 'm4',
+          era: 'المحطة 4 • 2027',
+          title: 'التحول الرقمي والذكاء الاصطناعي',
+          desc: 'إطلاق مبادرات البرمجة والذكاء الاصطناعي والواقع المعزز، وتنظيم مسابقة «أسطورة الابتكار التقني – طلائع الغد 2027».',
+          shape: 'atom',
+          modelLabel: 'مجسم 3D: نواة الذكاء الاصطناعي'
+        },
+        {
+          id: 'm5',
+          era: 'المحطة 5 • المستقبل',
+          title: 'رؤية طلائع الغد نحو المستقبل',
+          desc: 'بيئة تعليمية ذكية تصنع قادة ومبتكري المستقبل وتواكب أحدث تقنيات التعليم التفاعلي في العالم.',
+          shape: 'portal',
+          modelLabel: 'مجسم 3D: بوابة الزمن والمستقبل'
+        }
+      ];
+
+      let milestones = loadStore('tg_ar_milestones', DEFAULT_MILESTONES);
+      let activeIdx = 0;
+      let autoRotate = true;
+      let currentScale = 1.0;
+      let arCameraActive = false;
+      let cameraStream = null;
+
+      // ---------- Three.js Scene Setup ----------
+      let scene, camera, renderer, rootGroup, haloRing, starField;
+      let isDragging = false;
+      let prevX = 0, prevY = 0;
+
+      function initThree() {
+        const canvas = document.getElementById('ar-canvas');
+        const wrap = document.getElementById('ar-viewport');
+        if (!canvas || !wrap || typeof THREE === 'undefined') return;
+
+        scene = new THREE.Scene();
+        camera = new THREE.PerspectiveCamera(45, wrap.clientWidth / wrap.clientHeight, 0.1, 100);
+        camera.position.set(0, 0.45, 5.6);
+
+        renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true, preserveDrawingBuffer: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+
+        // Lighting
+        const amb = new THREE.AmbientLight(0xffffff, 0.75);
+        scene.add(amb);
+        const dir1 = new THREE.DirectionalLight(0xF3E3A8, 1.3);
+        dir1.position.set(4, 6, 5);
+        scene.add(dir1);
+        const dir2 = new THREE.PointLight(0xA55FB0, 1.5, 20);
+        dir2.position.set(-4, 2, 3);
+        scene.add(dir2);
+
+        // Holographic Base Ring
+        const ringGeo = new THREE.TorusGeometry(1.75, 0.03, 16, 80);
+        const ringMat = new THREE.MeshStandardMaterial({ color: 0xD4AF37, emissive: 0x6B4F08, metalness: 0.85, roughness: 0.2 });
+        haloRing = new THREE.Mesh(ringGeo, ringMat);
+        haloRing.rotation.x = Math.PI / 2;
+        haloRing.position.y = -0.45;
+        scene.add(haloRing);
+
+        // Floating Golden Particles
+        const pGeo = new THREE.BufferGeometry();
+        const pCount = 120;
+        const pPos = new Float32Array(pCount * 3);
+        for (let i = 0; i < pCount * 3; i += 3) {
+          pPos[i] = (Math.random() - 0.5) * 9;
+          pPos[i + 1] = (Math.random() - 0.5) * 6;
+          pPos[i + 2] = (Math.random() - 0.5) * 6;
+        }
+        pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+        const pMat = new THREE.PointsMaterial({ color: 0xF3E3A8, size: 0.055, transparent: true, opacity: 0.85 });
+        starField = new THREE.Points(pGeo, pMat);
+        scene.add(starField);
+
+        rootGroup = new THREE.Group();
+        scene.add(rootGroup);
+
+        buildModelForShape(milestones[activeIdx].shape);
+        animateThree();
+      }
+
+      function clearGroup(grp) {
+        while (grp.children.length > 0) {
+          const obj = grp.children[0];
+          grp.remove(obj);
+          if (obj.geometry) obj.geometry.dispose();
+          if (obj.material) {
+            if (Array.isArray(obj.material)) obj.material.forEach(function (m) { m.dispose(); });
+            else obj.material.dispose();
+          }
+        }
+      }
+
+      function buildModelForShape(shape) {
+        if (!rootGroup || typeof THREE === 'undefined') return;
+        clearGroup(rootGroup);
+
+        const goldMat = new THREE.MeshStandardMaterial({ color: 0xD4AF37, metalness: 0.85, roughness: 0.22, emissive: 0x3D2C04 });
+        const plumMat = new THREE.MeshStandardMaterial({ color: 0x5A155E, metalness: 0.4, roughness: 0.35, emissive: 0x1A041B });
+        const whiteMat = new THREE.MeshStandardMaterial({ color: 0xF8FAFC, metalness: 0.1, roughness: 0.4 });
+        const cyanMat = new THREE.MeshStandardMaterial({ color: 0x38BDF8, emissive: 0x0284C7, metalness: 0.6, roughness: 0.2 });
+
+        if (shape === 'book') {
+          // Open Golden Book + Pen
+          const leftPage = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.12, 1.7), whiteMat);
+          leftPage.position.set(-0.62, 0.1, 0);
+          leftPage.rotation.z = -0.25;
+          const rightPage = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.12, 1.7), whiteMat);
+          rightPage.position.set(0.62, 0.1, 0);
+          rightPage.rotation.z = 0.25;
+          const spine = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 1.75, 16), goldMat);
+          spine.rotation.x = Math.PI / 2;
+          spine.position.y = -0.05;
+          const penBody = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, 1.5, 16), plumMat);
+          penBody.position.set(0.45, 0.95, 0.1);
+          penBody.rotation.z = -0.45;
+          const penTip = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.32, 16), goldMat);
+          penTip.position.set(0.08, 0.25, 0.1);
+          penTip.rotation.z = 2.68;
+          rootGroup.add(leftPage, rightPage, spine, penBody, penTip);
+        } else if (shape === 'campus') {
+          // Twin Towers (Boys & Girls Branches) + Golden Knowledge Bridge
+          const base = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.2, 1.4), plumMat);
+          base.position.y = -0.8;
+          const tower1 = new THREE.Mesh(new THREE.BoxGeometry(0.8, 1.7, 0.8), plumMat);
+          tower1.position.set(-0.85, 0.1, 0);
+          const roof1 = new THREE.Mesh(new THREE.ConeGeometry(0.62, 0.5, 4), goldMat);
+          roof1.position.set(-0.85, 1.2, 0);
+          roof1.rotation.y = Math.PI / 4;
+          const tower2 = new THREE.Mesh(new THREE.BoxGeometry(0.8, 1.7, 0.8), plumMat);
+          tower2.position.set(0.85, 0.1, 0);
+          const roof2 = new THREE.Mesh(new THREE.ConeGeometry(0.62, 0.5, 4), goldMat);
+          roof2.position.set(0.85, 1.2, 0);
+          roof2.rotation.y = Math.PI / 4;
+          const bridge = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.22, 0.45), goldMat);
+          bridge.position.set(0, 0.35, 0);
+          rootGroup.add(base, tower1, roof1, tower2, roof2, bridge);
+        } else if (shape === 'trophy') {
+          // Golden Excellence Trophy
+          const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.8, 0.35, 24), plumMat);
+          ped.position.y = -0.85;
+          const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.25, 0.65, 20), goldMat);
+          stem.position.y = -0.35;
+          const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.32, 1.05, 28), goldMat);
+          cup.position.y = 0.45;
+          const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.32, 0), cyanMat);
+          star.position.y = 1.25;
+          const handleL = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.06, 12, 24), goldMat);
+          handleL.position.set(-0.68, 0.5, 0);
+          const handleR = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.06, 12, 24), goldMat);
+          handleR.position.set(0.68, 0.5, 0);
+          rootGroup.add(ped, stem, cup, star, handleL, handleR);
+        } else if (shape === 'atom') {
+          // Futuristic AI Atom / Neural Core
+          const core = new THREE.Mesh(new THREE.IcosahedronGeometry(0.58, 1), goldMat);
+          const orbit1 = new THREE.Mesh(new THREE.TorusGeometry(1.25, 0.04, 16, 64), cyanMat);
+          orbit1.rotation.x = Math.PI / 3;
+          const orbit2 = new THREE.Mesh(new THREE.TorusGeometry(1.25, 0.04, 16, 64), goldMat);
+          orbit2.rotation.y = Math.PI / 3;
+          orbit2.rotation.x = -Math.PI / 4;
+          const orbit3 = new THREE.Mesh(new THREE.TorusGeometry(1.25, 0.04, 16, 64), plumMat);
+          orbit3.rotation.z = Math.PI / 2;
+          rootGroup.add(core, orbit1, orbit2, orbit3);
+        } else {
+          // Future Time Portal Ring + Crystal Globe
+          const outer = new THREE.Mesh(new THREE.TorusGeometry(1.25, 0.14, 20, 64), goldMat);
+          const inner = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.05, 16, 64), cyanMat);
+          const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.52, 0), plumMat);
+          rootGroup.add(outer, inner, crystal);
+        }
+
+        rootGroup.scale.set(currentScale, currentScale, currentScale);
+      }
+
+      let clockT = 0;
+      function animateThree() {
+        requestAnimationFrame(animateThree);
+        clockT += 0.015;
+        if (rootGroup) {
+          if (autoRotate && !isDragging) {
+            rootGroup.rotation.y += 0.011;
+          }
+          rootGroup.position.y = 0.55 + Math.sin(clockT * 1.6) * 0.11;
+        }
+        if (haloRing) haloRing.rotation.z -= 0.006;
+        if (starField) starField.rotation.y += 0.002;
+        if (renderer && scene && camera) renderer.render(scene, camera);
+      }
+
+      function handleResize() {
+        const wrap = document.getElementById('ar-viewport');
+        if (!wrap || !renderer || !camera) return;
+        camera.aspect = wrap.clientWidth / wrap.clientHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+      }
+
+      // ---------- UI Rendering ----------
+      function escapeHtml(s) {
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      function selectMilestone(idx) {
+        activeIdx = Math.max(0, Math.min(milestones.length - 1, idx));
+        const m = milestones[activeIdx];
+        document.getElementById('hud-era').textContent = m.era;
+        document.getElementById('hud-model-tag').textContent = m.modelLabel || 'مجسم ثلاثي الأبعاد AR';
+        document.getElementById('hud-title').textContent = m.title;
+        document.getElementById('hud-desc').textContent = m.desc;
+        buildModelForShape(m.shape);
+        renderTimelineCards();
+      }
+
+      function renderTimelineCards() {
+        const box = document.getElementById('timeline-cards');
+        if (!box) return;
+        box.innerHTML = milestones.map(function (m, i) {
+          const active = i === activeIdx;
+          return (
+            '<button type="button" data-ms-idx="' + i + '" class="ms-card-btn shrink-0 w-44 text-right p-3 rounded-2xl border transition-all ' +
+              (active ? 'bg-gold-400/20 border-gold-400 shadow-lg' : 'bg-plum-950/70 border-plum-800 hover:border-gold-400/40') + '">' +
+              '<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-black mb-1 ' +
+                (active ? 'bg-gold-400 text-plum-950' : 'bg-plum-800 text-gold-200') + '">' + escapeHtml(m.era) + '</span>' +
+              '<p class="text-xs font-extrabold text-white truncate">' + escapeHtml(m.title) + '</p>' +
+            '</button>'
+          );
+        }).join('');
+      }
+
+      // ---------- AR Live Camera ----------
+      async function toggleArCamera() {
+        const video = document.getElementById('ar-video');
+        const btnLabel = document.getElementById('ar-cam-label');
+        const statusText = document.getElementById('ar-status-text');
+        const statusDot = document.getElementById('ar-status-dot');
+
+        if (arCameraActive) {
+          if (cameraStream) {
+            cameraStream.getTracks().forEach(function (t) { t.stop(); });
+            cameraStream = null;
+          }
+          video.srcObject = null;
+          video.classList.add('hidden');
+          arCameraActive = false;
+          btnLabel.textContent = 'تفعيل كاميرا AR';
+          statusText.textContent = 'وضع الهولوجرام التفاعلي 3D';
+          statusDot.className = 'w-2 h-2 rounded-full bg-gold-400 animate-pulse';
+          toast('تم إيقاف الكاميرا والعودة لوضع الهولوجرام', 'info');
+          return;
+        }
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          toast('الكاميرا غير متاحة في هذه المعاينة — ستعمل تلقائياً عند فتح الرابط على جوالك (HTTPS)!', 'warn');
+          return;
+        }
+
+        try {
+          cameraStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: 'environment' } },
+            audio: false
+          });
+          video.srcObject = cameraStream;
+          video.classList.remove('hidden');
+          arCameraActive = true;
+          btnLabel.textContent = 'إيقاف الكاميرا';
+          statusText.textContent = 'الواقع المعزز المباشر (كاميرا نشطة)';
+          statusDot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+          toast('🎥 تم تفعيل كاميرا الواقع المعزز بنجاح!', 'win');
+        } catch (err) {
+          toast('يرجى السماح بصلاحية الكاميرا على جوالك لتشغيل الواقع المعزز المباشر (أو استمتع بوضع 3D الآن).', 'warn');
+        }
+      }
+
+      // ---------- Arabic Voice Narrator ----------
+      function speakCurrentMilestone() {
+        const m = milestones[activeIdx];
+        if (!('speechSynthesis' in window)) {
+          toast('القراءة الصوتية غير مدعومة في هذا المتصفح.', 'warn');
+          return;
+        }
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(m.title + '. ' + m.desc);
+        utter.lang = 'ar-SA';
+        utter.rate = 0.96;
+        window.speechSynthesis.speak(utter);
+        toast('🔊 جاري تشغيل الراوي الصوتي للمحطة...', 'info');
+      }
+
+      // ---------- AR Snapshot ----------
+      function captureSnapshot() {
+        if (!renderer) return;
+        const canvas = document.getElementById('ar-canvas');
+        const video = document.getElementById('ar-video');
+        const out = document.createElement('canvas');
+        out.width = canvas.width;
+        out.height = canvas.height;
+        const ctx = out.getContext('2d');
+
+        if (arCameraActive && video && video.readyState >= 2) {
+          ctx.drawImage(video, 0, 0, out.width, out.height);
+        } else {
+          const g = ctx.createLinearGradient(0, 0, 0, out.height);
+          g.addColorStop(0, '#3B0A3C');
+          g.addColorStop(1, '#120214');
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, out.width, out.height);
+        }
+        ctx.drawImage(canvas, 0, 0, out.width, out.height);
+
+        const dataUrl = out.toDataURL('image/png');
+        document.getElementById('snap-img').src = dataUrl;
+        document.getElementById('snap-download').href = dataUrl;
+        document.getElementById('modal-snap').classList.remove('hidden');
+      }
+
+      // ---------- Event Listeners ----------
+      function bindEvents() {
+        const canvas = document.getElementById('ar-canvas');
+        if (canvas) {
+          canvas.addEventListener('pointerdown', function (e) {
+            isDragging = true;
+            prevX = e.clientX;
+            prevY = e.clientY;
+          });
+          window.addEventListener('pointermove', function (e) {
+            if (!isDragging || !rootGroup) return;
+            const dx = e.clientX - prevX;
+            const dy = e.clientY - prevY;
+            rootGroup.rotation.y += dx * 0.012;
+            rootGroup.rotation.x = Math.max(-0.8, Math.min(0.8, rootGroup.rotation.x + dy * 0.008));
+            prevX = e.clientX;
+            prevY = e.clientY;
+          });
+          window.addEventListener('pointerup', function () { isDragging = false; });
+        }
+
+        window.addEventListener('resize', handleResize);
+
+        document.getElementById('btn-ar-camera').addEventListener('click', toggleArCamera);
+        document.getElementById('btn-speak').addEventListener('click', speakCurrentMilestone);
+        document.getElementById('btn-snapshot').addEventListener('click', captureSnapshot);
+
+        document.getElementById('btn-zoom-in').addEventListener('click', function () {
+          currentScale = Math.min(1.6, currentScale + 0.15);
+          if (rootGroup) rootGroup.scale.set(currentScale, currentScale, currentScale);
+        });
+        document.getElementById('btn-zoom-out').addEventListener('click', function () {
+          currentScale = Math.max(0.55, currentScale - 0.15);
+          if (rootGroup) rootGroup.scale.set(currentScale, currentScale, currentScale);
+        });
+        document.getElementById('btn-autorotate').addEventListener('click', function () {
+          autoRotate = !autoRotate;
+          this.classList.toggle('text-emerald-300', autoRotate);
+          this.classList.toggle('text-plum-300', !autoRotate);
+          toast(autoRotate ? 'تم تفعيل الدوران التلقائي' : 'تم إيقاف الدوران التلقائي', 'info');
+        });
+
+        document.getElementById('timeline-cards').addEventListener('click', function (e) {
+          const btn = e.target.closest('.ms-card-btn');
+          if (!btn) return;
+          selectMilestone(Number(btn.getAttribute('data-ms-idx')));
+        });
+        document.getElementById('btn-prev-era').addEventListener('click', function () {
+          selectMilestone((activeIdx - 1 + milestones.length) % milestones.length);
+        });
+        document.getElementById('btn-next-era').addEventListener('click', function () {
+          selectMilestone((activeIdx + 1) % milestones.length);
+        });
+
+        // Add Milestone Modal
+        const msModal = document.getElementById('modal-milestone');
+        document.getElementById('btn-add-milestone').addEventListener('click', function () { msModal.classList.remove('hidden'); });
+        document.getElementById('btn-close-ms').addEventListener('click', function () { msModal.classList.add('hidden'); });
+        document.getElementById('form-milestone').addEventListener('submit', function (e) {
+          e.preventDefault();
+          const era = document.getElementById('ms-era').value.trim();
+          const title = document.getElementById('ms-title').value.trim();
+          const desc = document.getElementById('ms-desc').value.trim();
+          const shape = document.getElementById('ms-shape').value;
+          if (!era || !title || !desc) return;
+          milestones.push({
+            id: 'm' + Date.now(),
+            era: era,
+            title: title,
+            desc: desc,
+            shape: shape,
+            modelLabel: 'محطة مضافة • مجسم ثلاثي الأبعاد AR'
+          });
+          saveStore('tg_ar_milestones', milestones);
+          selectMilestone(milestones.length - 1);
+          this.reset();
+          msModal.classList.add('hidden');
+          toast('✨ تمت إضافة المحطة التاريخية بنجاح!', 'win');
+        });
+
+        // Snapshot Modal
+        const snapModal = document.getElementById('modal-snap');
+        document.getElementById('btn-close-snap').addEventListener('click', function () { snapModal.classList.add('hidden'); });
+        document.getElementById('btn-ok-snap').addEventListener('click', function () { snapModal.classList.add('hidden'); });
+
+        // Judge Modal
+        const jModal = document.getElementById('modal-judge');
+        document.getElementById('btn-judge-ar').addEventListener('click', function () { jModal.classList.remove('hidden'); });
+        document.getElementById('btn-close-judge').addEventListener('click', function () { jModal.classList.add('hidden'); });
+        document.getElementById('btn-ok-judge').addEventListener('click', function () { jModal.classList.add('hidden'); });
+      }
+
+      window.onload = function () {
+        initThree();
+        bindEvents();
+        selectMilestone(0);
+        if (window.lucide) window.lucide.createIcons();
+      };
+    })();
+  </script>
+</body>
+</html>

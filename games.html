@@ -1,0 +1,1558 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>مدينة الألعاب الذكية – عباقرة طلائع الغد 2027</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Cairo', 'system-ui', 'sans-serif'] },
+          colors: {
+            plum: {
+              50: '#FAF5FB',
+              100: '#F2E6F4',
+              200: '#E2C7E6',
+              300: '#C798CE',
+              400: '#A55FB0',
+              500: '#82348F',
+              600: '#641F70',
+              700: '#4A0E4E',
+              800: '#3B0A3C',
+              900: '#240526',
+              950: '#130214',
+            },
+            gold: {
+              100: '#FAF3D9',
+              200: '#F3E3A8',
+              300: '#E8C967',
+              400: '#D4AF37',
+              500: '#B58E1B',
+              600: '#916D12',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      font-family: 'Cairo', system-ui, sans-serif;
+      overflow-x: hidden;
+      background: radial-gradient(circle at top center, #3B0A3C 0%, #1C041E 55%, #110212 100%);
+      color: #F8FAFC;
+      min-height: 100vh;
+    }
+    .gold-ring {
+      background: linear-gradient(135deg, #F3E3A8 0%, #D4AF37 50%, #916D12 100%);
+      padding: 2.5px;
+    }
+    .gold-btn {
+      background: linear-gradient(135deg, #F3E3A8 0%, #D4AF37 55%, #B58E1B 100%);
+      color: #1A031B;
+    }
+    .glass-panel {
+      background: rgba(36, 5, 38, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+    }
+    .view-section { display: none; animation: fadeIn 0.25s ease-out; }
+    .view-section.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .memory-card {
+      perspective: 800px;
+      height: 82px;
+    }
+    .memory-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.4s ease;
+      transform-style: preserve-3d;
+    }
+    .memory-card.flipped .memory-inner,
+    .memory-card.matched .memory-inner {
+      transform: rotateY(180deg);
+    }
+    .memory-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 14px;
+      padding: 6px;
+      text-align: center;
+    }
+    .memory-back {
+      background: linear-gradient(135deg, #4A0E4E 0%, #240526 100%);
+      border: 1.5px solid rgba(212, 175, 55, 0.45);
+    }
+    .memory-front {
+      transform: rotateY(180deg);
+      background: linear-gradient(135deg, #FAF5FB 0%, #F3E3A8 100%);
+      color: #240526;
+      border: 2px solid #D4AF37;
+    }
+    .memory-card.matched .memory-front {
+      background: linear-gradient(135deg, #D1FAE5 0%, #6EE7B7 100%);
+      border-color: #10B981;
+      color: #064E3B;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="pb-24 md:pb-10">
+
+  <!-- Toast Container -->
+  <div id="toast-box" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none flex flex-col gap-2"></div>
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-40 bg-plum-950/90 border-b border-gold-400/30 backdrop-blur-md shadow-xl">
+    <div class="max-w-6xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="gold-ring rounded-full shrink-0 shadow-lg">
+          <img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwMDAgQDAwMEBAQFBgoGBgUFBgwICQcKDgwPDg4MDQ0PERYTDxAVEQ0NExoTFRcYGRkZDxIbHRsYHRYYGRj/2wBDAQQEBAYFBgsGBgsYEA0QGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBj/wAARCADKANwDASIAAhEBAxEB/8QAHQAAAgICAwEAAAAAAAAAAAAABgcFCAMEAAECCf/EAEAQAAEDBAECBAQEBAMHAwUAAAECAwQABQYRBxIhEzFBUQgiYXEUMkKBFSMzkRaxwSRDUmJyodE0kqIYJoKy4f/EABsBAAIDAQEBAAAAAAAAAAAAAAQFAgMGAAEH/8QAKREAAgICAgICAgMBAAMBAAAAAQIAAwQREiEFMRMiFEEGMlEjFSRhQv/aAAwDAQACEQMRAD8AoDXK5XK6dOVyuVyunTlcrsDfl3r0ANjQ3uunTiex7VkQhTiglKSSe2h33UhAsVyuVwjRIkJ5bkhfQ2Ak/Mr6VanC+DLDhtkaueWOMvXJSQpaFgFDCfP+9B5WbXjjZPuEU0M/cqtJx66wrezOkwnG2XVdKCtJBUftTy42+H9M+1M5DlkpMdhwBTURJ+dY+vtXjP8ALLRfuQrXBt8RMax21WvGWj5XFD9R+lNvFsuxtQakO360oCE9IUpZUOn7Ggc3MtNQNcJx6Bz+8B80xDi7HoSbbDjMSbvKIZjMBWygn1UaOsG4fwpnG2I14xyCXldlyJPfZ9xURls7ii4uuu+CzNmEbbXbUfP1ehoUxnMuVLe89HgW1cu2hRDP8R80p9N0H8ttlXR0YV8C8uvUelw+HPi5q2N3GJFiSQTp1tB/L9qGbRw/xyq6TsauePsJcWCYz+/PdCjuX8lLZUC7a4QX+Y9atJ/aiuHPmZFhiX/4iynIIHzLWx/vEfSi8PIden7gmRj8e4mo+DJxbkefjrmFsXuIHCUvE66BvsKZY46wy4Y08lWFMxXlpI89qbPuKKVRLrcsPOWY7HS7eGh4cqLI7eIkeopY5FypyczblQrZjDEFSBpTrY6z96qyzezjidCSqVGHqROMcXYpHnysdyBLUea4ouxHnz0pdQf0/euZb8Mz38MeumMym1rSCow1K7ke6fetvGLTiuUNMz8yv01V733RKcU0lB+ntTbYQ1Cs6W7ZfmU+CNNrVIStI+5J7VRfmXVuor7lq4yf/qUeRjF5VcZUBEJ0yo6SHGtd06qIkRn47vhPtrbcHmlQ1qrJZDkVvsvMUTIUMxpbUhPg3BMQdaRr9Xb1o2vvEGG8h2dUrHpjCH3EBTL+/JR/Sr600HkRXr5B7grYuySJTEjzB1uvOzqiPJsSu2M5XNsU6KsyYx0oJG+3vUAtJT3I6TvWiKZIwYch+4GVImOuV2T21oV1+1ezycrlcrldOnK5XPTzrvQr0CdOte9crtXZaq6rwjRnTld69669aytNrcdDaUFRPoK7r9z0Dc6bSOvR9R5inRxNxA/ksX/EE9laIgV0sIV5un6fShyJxddU44xfJivBbW822Wyn0UfM1bWwRo6LLa7NanAzDiMpbUEeZVruRSfyme1Vf/IbMNxaNv8Af1Fpe7jjWOck2Cwwiyy7bEFyQ+Ejs4R5ftTMh3/EpsD8der7biPzueK71lf00KGsocwfEFrTHt0a5XmQs6b7Oukn3PpQljWEY7a7ovJswSmXKdV4jFqb2A3/ANXpStkGUAX9/wCQ5F4/1hbcfwmbNuQcRxVt+GNp/FOsBDaR7g+tBDPE2F4/JUq5zF3Wbvq/DsK6W0H2J8qlM15qRBR/DLcltllCdJhQvlQn/qUPX6UkrtmV+uziw5MUywv/AHLfYf38zTPE8fkOB+hLviDDuNiTk1gsKi3H/hlq6Pl02gOOH9x2obuHKVtPUhsz5X1J6Af7UqVJ61lSlKJNdoZHme/3p5V4ZdfYTviPoQ4d5HdcUfCtSenWv5rqjsVt49yncbJkLM5q3R22wdOBJJ2n1oC6UHXkPtWQDSCQN+tFJ46qsdCetSzdGXlx6/w5Vth3m2yUuQpqQVpHcJOu6TS35ciQsUuDV7ipmJt0893G9FLSvUGlvwznf8Aupx+4u9VtmflC/wDdr9x7VYybbomXYhLxi5NtrakoKWnFf7tXoof9qX5OICdEdRcedNmv1ELCySzXVjwzKhTOrt0vJ6V1GXnE7NcwpMWbJtayNhPWS0r+3alzl2K3DEMpk2mX4qXWVEJUe3Un0IrzacovNrWjokeMxv5mnvmBof8A8QSOVRhevkEemL5HDwy2NQMnxiM5DICUz4rIUV/VVHjN7xFy3Ll4/e7YwlXzhnq6Fb+3vSbxnNrZMX+E6kxlOD5ocj5ml/Yny+1bV+wCz5AsT7EfwU5B3+HUrTbmvQapRk4321bsak9aXQk1JnYwrniHPvsxiSxc45juqKgsIXrQO6G+UOE1sMSrvYEJW2wCtaUdwpPuKN8VewS7st4/kWOwrXd20+GfE2krI/WlRo2Di8ciJty2HpUFxJaUVDqAB+v0qlss1OAu9QY1AqdyhbjZQ4UqSQfavJTqmxN4sm3qZktztp2xCkEJCR2IPfVLCZEfiSVxpDam1oOiFDvWjqtWwAiLWrK7JmpXK4fOuVbKpzRJ7enet1EclAPR5itKjODPhG3tAsDYTo9qsQbnQNP5zXVdq8669ajx3OnYFOv4duPomZZo9OuY3Ct6PFWj/jV6CgLBMRfyrJY8Pwz+H6h4igPIU8sJA4xyzJMXTOQw2vwyhxZ6dAnfn+9Lc60mtkr/ALQrGT7At6hvyFYbjkbMXFseQiNHZX48h8/KNg/KKCsldyi3SYuKY7fHHJzp04WE+Xp50Z3PleyxLYjH8V1ecgmHw0qQnaUE+pP0raRZY3GmOuS7vJRKyKc340yWo7/CoI3oexpHR8w6s9xkwDH6wJjWqLgsJb058zbu4dvzXj1Bs+wNK7Jc6lXB16LAWppJUQt9J2XPt7VhzPLZGQT3GYzjibelzaUqPzO/8yqFvDAUdDt6Vp/HeOB+9g7hCpOyCo7Uraj3Jr2EDY+tdIRo96zpRsVoQwUaEvVZ58Ie9c8I+h7VsJRsdxWVLZCR2qBtYfuEBNzT8FVevDJGvKtopO/yV0R28qrNpnhXU00+Ih9C0bT0HYUPMGrQcR5mb7j4iy3iZ8LSF9+7qPTX2qtXQfpqpfHr3cMdvDVzt7oQ9ogpJ8/2oe4B4HlY/IbMsTz7ZcfyDAUXv8RHavkMDShoF9PtVTyjQACSPfXoaJLtk13l34zrs8tyNIOlhW9J9tVFzIq0ST0tnR7pSn9Q968x34QHFsCtppHEKQQfNXmCDo0W41nMu0OIiz1reiIOwr9bZ+lCqhoJ7DtsEDzFYyjqPc9O6vvoTIH/ANh5Kn+ssI+xZc5s7aZbiUyejca4t9iD6BR9Ki8Yl5hacmdxHIspfjRlIIjLcSFpX+5pXYvksrHpfT1ePDWR4zJPbXuPqKfNtiWbkSwotj8ppuWGy7b5aPzDX6T9d1l8vEeh+JGxB7E36m9iNiveFZXcIF1JuNlvQHW62n+mv9KqXXP/AB/Dg2+LlFvShLbjim3wB3GvKjKy8ptWN84pyEH4M+IfCalpSel1I8iahc6vMLKMTVZI10ZeQ/Lb6AhW9gnv2pbS11d4Y/1lNihk4j3KuHzrqmZybxnKwual5jbkRWgFAdkn1pbL32JrSV2LYOQMUvWye54qSYe6WAkKqNqRYSfAHbf7UTVKTNADayNV6SgKXpIJP3ryP6hoz47wt7Msnbgp2lpI/mLH18qossCAky1FLHqWM+H7GLfb+NGsilNpXIfeLiUHtsJ8gDW49h1nE668hZf4bzzilLbZX+QAeQ+tD+NX1vELaMMyCV+FRaHV90j5nEnuNCh7Is9uPJV5j4xbGHItnjq8R3adKWB71mitr2lgeo4rCceP7hNgUe0WOVKz6bGZTJkkogR9DTY/49UuORM8m5Dd3YiJClo8Ql9ROw4r/wAVs5bfJFttOmR0pXtiOg+QT6qFLNCiSSdnfcknzNO/F4fyN81ghVSqP1MqUKUrqPc+X7e1ZUoG+4rpBOqzIB3s++q0bPoaAhqp/k8hr5gAPOsyelTZ6Fdk+ZUNVmDPUehI+YnQA8z9Kt/8PfwrM3+LFzLOElUVWlsQSO303QjX8RKcjIFIlZ8T48zDMZCGLBYpcsq8lBBCde+6dFm+DnlC5sJVITEhbG9OK2RX0EsmM2aww2o9pt0aGhtPR0NICdj71LgAJKerQHr7UMMhiYkt8s+/rPnvI+CjkRlvqbuEFzQ7jdA+S/DLynjqFqds5mNj1YBNfUAK6mgRs/tquLDfh7dTsfU1FrmkB5V/3PlDx9wlmGe5qvH2Le/DDKv9offT0hoVdLjz4RuPcXhIdvjJvEwa2pw/L/am7h9ujpeuN6ZjNMuyZJQVJQPmSDRVKeRGirdeX0tIBPUNdqraw6lV2fa/QMrpzx8N2LZPxXIbxWzR7fcIqC42Gkj+Zr0qhuCXf/C/ITdryW2tyBEeCHGpCe5TvuK+rOO5nY8pclNWl9Ly4qlNrSojf1pIcl/C7i91yWbyBbkqRcWv5yWNfIsjud1SLD7gZtYHczS/hn4i5GxKJe7Xa125ctoO7YOtEikPn3wR5Rao783E7m3cWm0lXgLGl6HpVveG8ui3zFWrW3HLS4SfDU2B+QjzFM10Hwl76SSD2I9NVel7j0YTXmss+KN4s1wsF1XbbrEdjSUEpU24NbIqTwfK5GO31tPjKDKlDRB/IrfnVt+fuMGMuhTJkCMhu4NrWtC0j5laPlVJJUV2LLcjyW/DeaX0LQfMH/zRrIuSmmjPHvFncs3yBZbVyVgbOVxWWmr7agPGa/MJCB33r61p2DBsf5Bwhq92KM3brpBdClJR26VDz2PXypf8eZXKjRSyp5RXHBC21H+q2fQ/apaDmc/izkM3SLHVKtNzG3Y2ux37fWsnkVWJuv8Af6hTUhfvHTl+HtZPxZd489CBKbhh/YOyFJHciqGSUFMhSQPykirb3Xla3OW2dLsdy7TIimDFdBC0KWddP1pE8j8cSsMhQJbz3iuyWg46B+kq76qzxPNFK2e4Bm6b+sW/r5aqTj/+nTUcr8xqUjI/2ZJ7Voqj1FL+pF/rNW3+F/HoLWAXHJ5YBIlJbB9gO9VNYaU9LSyhPUpSgAPqasjxJd7viLa8FvCRGaf/ANsClnSSnp9KU+TBaoqvuG4hAfZjHlWGz3rJL7yDdoSFAKIaCvy9CRobFCdntJ/whcMuLDTL91eLUcIT0hLY7HVYeReTIsy0x+PcYV4v4p0JlPoT5An8oP3qR5MujWNYpDssNQQi3QUtgD/jcGt0moqu0qE+44pKMxIiEy64m5ZAtCV/7NHPgsp37eZ/zqIaQNV5V1rJcXrZV3+9ZWh21ut5j1/HSFhCrMqEkmtttKSnSvftWJtOvM1u2yG5cLszEZSVuOKA7egqLtxEId+Cbjr+Hvi8ZzmUZybHLsVLgWdjsNGvpdb7fHt1rYgxkhDLCQ2lI9AKR3wy4M1jmDpnOMFDqkhKdjVP7oBJQBvfzUrY7O5k8u9rGInD8o3S65S5Ys/G1qQ7MjvTproJbhxklS1AevamGekDsPlP18jSIv0m3NfF7Ft1/wDC8ORb+iJ4qepJUfMd65fcFVQPcLOIeZsd5bsT0+2pdjymFFD0R0/O3r3FHV6miNjkp1Kh1Bs6P11VaF4/G4u+NO2PWJCYNqyNlYejtdk+KD7VYHLHNWVhgAJU+6lsgeo9a5+p46iSeNsqZxqG35Eo61D333rdkxkSo7jTui24ChWh5bGqg8jy2wYFhhvOQTExIjCQAsnuoAelA/G/xHYFyllciwY8qSXW0dXU43pJHuDUdbnBTJLA8ZwjEcnuNkskpC7uol+QhxXzgKPt7UxlKStpTakBSD8pB8iNUjmLTFkfGUm82Z8rWLaUXAJO0BXp+9F2VciWxyw5NFx6aly5WpkrcQk90/WvOM8K/wCzEzb8X41y9U4XFmK3eHijw3FBPU59KZKnErZLgII6djXtVZeTsQa5S4XtGbv3B9L1shJlsJZVoeL67rFb+e8vkNWe3YrjButviMst3K4qPyoUQAob9TXoX/J3HqEF4j9d9G9g+P8Al/8Ayqi3PeLQ8e5VmPRSemY4X1I15HfpV7J0jx7u0+QQXHEr1vetqqmPxNOeJyY138mz/nRuKwB7h3jx9gsTdpua7VeG5aQFDq0tB8imnMYLOQ8bPOQQl6VbVCSz22VJ8yPtSJUB1d6eHB1zQ5MYhvqHhuJVGdB9lA6oLzWPrVwj5xsahDIwi1ZngFuyS2RWGpIKVo8EaHUD8yT9alOaMVbuPDsy8761x0NfOfQgAaoPwrPY/H+b5DgV/Utu2OPkx3db/Dq32/atrkPKbvPxMYXAdTMkXZY8MtHYKfc1nglwvVt9QNypBAlWFgjt67qaiJ3ERo1hyCxzsfvr9ruCQl9k6UK9xV6ipFauogjqJLBo6mfDISbhnluhrTsOyEp1+9Wl5Jwk3+/4rbWULaU2SiRIR2KWx6E1VXFprlty6DcEhR/DvoWogb0ARur1x8ptcltE4uNKYfQl78UdaQjWyKznl7LqnD1eozwlTj3FbfMct9p5gx2zRozLKGW/HPSO5SPIn+1AfLd+TOlvBLmy8+d/UDyojey9nKuc71fohJixWCwwT30B22KVGYSlSLu0FHfYn9yTRHj0JtUt7h9SqASshUfOeo+o3W0yny/zrWbHyAD09a2mRtOt1reXWodV6mwAdEEDQ77px8B4Q5kWYiUpnaEqAB19aU8GG7LnMxmUFanCEBI+9fQ34auPWbTao8lyLotoBWSnzURsCgMl/wBQPyd/FeIlg7BbUWewRbey2AltsDsPXVbkv8Qq3vtwnkpfKD0dXorVdqcS14aHFhK1dkgnW6FOR73kll45uU/ErYqddEMnwWkeZVQSg+plEDEwQ4bVyvHv99i8kqYMPx1GEtJGynfaoT4mMRmy7Fas7sx8K42SSl1Sk9ipsqAIqi125m5ehcrheYX652xxEkLfj70EI337VaGfzfL5on2TjvAocqTEcW3/ABGctPy6Tonf9qsZddwlk0Nw05fUuRlXF1/LYDjktAJT5jqTs05r+PFvlohAdX8zrI/ate94JFvUzHnHgnw7UpKko122Bqtt4F/kcJTvoYY7676J7VD3KGiy+IuVhjPHfg5TGeuC3lFiFBaX8zrhHt7VWfjr4eM5tF1GQR8qj4g1NB8NhW/ES2fc/arMSbFbs2+Kl5V58N1nHIqFRoy+461fqIpuz7VZ5URQnw4620p6eojXSPX7V6G1LQ2hAfj7ALbxvgc64R7k5d7pKaU7JnuL6vFIHofak3ZLQiDzSqQ0ta42U2pxTy1HY6/c02MRv9htlvysyrk21j0d4tsuvL+XWvmSknzqs9nw3lnkLPLjL4+vKouLxZCmI0uSnpPhqPfo9xqvSdyS6PcnsS5uw2y8TZHx1l05Ud6FIfYbX5BbZVodNSvHmSDO0WvCuN8fkwsXjOIdn3N1HT4+u+t+tNiB8NvHLlgtrF/sjM6bHQC4+rzcX5qJ9901LNjtmx21NwLPAYiMNpISlpISNa9a95ACRc6ERd3/AJN+DaSOlt0JGvYKqmXxHupVyen1/lf61c2/DeQPqHbTw/8A2qk3xBrC+T1Anem/9TVuN2whXjv7gxQOEEEa70W8eXIwMgJCyn5krGj6g0JKHepXG1BN9QPLsaJ8lXzpcTQjs6lgZ9gtc/4gIqpEdt5F9gggLAPzJH+tbmMcdx8e5qkSlBQYEVSo6F7IaVvyG6BM0yORZ/8ABeQsqX40Q91j1Tvy/tTo/wAdWe7XmDforja4TzaVrcHm1obUD+9Ymw3IF4wR1CsZVnnuE7C5SeQ4jpKkBZPuaAoqSYqTsUYc15cxmXLVwukIj8KFeE0R5EDtuhSLr8KnyrUYIIqXl7iDJOmhvwfb4lyzlyDMZQ8ytvakuD09aawwS8HmEYXDluDHXUfiS3v8rZOykGk5w1kcHGuWrdJuSumI4vwnFH0B7VcGzSIKM8ckPKSr+UUMup7hSCoHuftSLydr12dDYjPB4lftFNIxu32zk29W20x0tIbg/KhI9dedI3KUlN9SlR7hPf8AvVhol2i374qbrDtziHGXYymh0nY2E0h86hLiZS+0tOlNqUk/+40Z4xibgSP1GKMCCBB9O+ntWywo62POsCSEo7fessZoyJKIzaFFbhATqtM4KruX8wi7jj4KxBzIs3TNcaUpmMAobHrX03wyztWLEo7QHT1JDjnp6VWP4ZuORasdjyX2VFRSJLi1DuNfppgciX3lfMmZGJ8dWJ21Rlq8J66yz06SfPoFKbG5tszN5eR8r7Ji45vz/Nsm5fSji11ySziqfFnBkkhZ8ynt5mvEz40A7jjcCBiNydyRaOnw/BISF61T24Z4egcXYnJjOyfx10nq8SdJd+bxFHzFGDeCYe3c1Tm8et4k734ngiuDalPNQOpVji74eZPJF0uPIfMduQ7MuR6mI5OghPnrVWbw3j3EsCtxiYvZ48JBGiUpHUf3orQ0lKUoToIQNBKRoCg7PM1OH2xh8RQ8t1zo7elRZjKms3DRCwE9069SBQ5joRJyK6XAeYX4dcVk0KHjDNzlSG2kuo6h1Hv5UqYnIVxtsp42tCX2XZBcUVeopTm+ZowyFsPcNxvHXXryAg/zbYOSML5bRynxvCVcESWUsT4SRsr0ex1QfHyX4i+X5aLMuyqxm0u9pchSelah5ECrJ43yFbr0oxn9x3iNaX5E0XpaT4YUkdPr8utGisHyFWYvJDK8ml6fq4i0tvCeJs4nb7FcWFT2IiNrbdWQl5fqpXvTDtNog2W0s222RGIkVkAJaaT8orbA1rVeiR00UILv/J5KTsKCifoe1dLPb6aNej5V05/SP2P+Vekbnh2ZXq96F7knY/qb/wDkaozzq54nJ7pJ3pOv+9XhvqtXeWPMhW//AJGqI8yyPG5Rl/Qa/wC9E4/TCMPHf21F0o671uWVwC9tnfcg6rSc+h1WxaAf4wjQ6inXl9aJym1U0fBtGOCVE/iETEWFpQ6XJIQEL8tEeRqSynAbjauQrdYLS6qLCvKiH2wflTo99e3atfO1NYavjxalBLi1JkuJJ8k9QH+tPi/tW+9ZjZ7y283ptCSyPQ9Wu/8AnWLyXeoDQ2DB3YWMdyrPPeLWXF1wYFnjJbQkaKj5n3JoAt1s8S2MuAE9Sd0yPicvttn8pG12x5LqIbYS4tB7FfqP2qAsjJOOwz1I/p/6mtL4vb1DnEGT03UX2MwWrnl0O3yHi0284Elweaae99k5jg6olqbkiYzL0zGm/wDAkjXSfrVfbZLVCvkeajzacCv7GrmrtUTLOPrLc0LS8w8408hxPkysEfKaV+Us+PTEbEOwgCIJ47bY3HvOWGSy11fiHAiW+4ey1LHcf96E+frCLPybcmUN9CUPlY+qVdxTO5ueiW7jm2XcvNmbFnpWgjW+3tQzzTLaza2wMjigKVNgIJIHfqQnvUcLI7V9QxG4NoyvyD/L0sH2pocPYYcjzVqW6kiLF0sqI2DSwj9bksMNJ63FKCEj3NXo4UwqNh+BWt6c11y7g4lzpDRVpPr5VqMizVYlWbkDWhLAYVcI9hxZpi22x+a64BsIHSlPb3qdTkuRLJIhw4uvRwkkfsKgp2TPPpTbrewew6QEgA/+0d61f4Bl90HhtbYbPcqcOqVbiHR33CBeTX1tel3WC137/LXtOUXQp2LzEWfbo2KjInHbiU9cy8tBf6iP/wC1vqxu1Q0aVk7Deh32pFduW8DMic5uDC9PGM+P+TtQfyRk0e82RkORltLQvz0CPOpC8HHIUZa3MqtLygOwccSkn+1LHIshsdziuwYDyHZDY6j4Tu0aHqK8P+ySVd7MEM6zK5HN7bZVzCIbDAWUjyNS1vmOSGo/SlSfFWNAe1DmdxY68wsklaUlUiIk7T5DuKYfH9oe/HreucVsRW9fhl786+c+c8acvI5N6m78dkiigTIEzLbPcHSUjQWhdNTGuT4ZsbbMpl5b6dBXT9KCY9ovDzl6VdAwW+v/AGUDz6dVPYxxuxOsokSJiWXFfp3qj/49gWY1nEHqLfL3JcpYDuHTHIVneX0rYkNb9SN/5VLRsitUs9LM5B35g9jS+f4zusRZXbJaVDXY9X/moabZMoh78eGXgjvvR7/2rccdTIgE96jrbdQ8NNqStHoQa9u9mFJKSNJpFRM2ulpWUOfiopH6ddY/tRPZ+WYklr8Pci2d7T1pPSf/AG16BO1r3AS8pLt0mkD5gVd/3NUE5TcK+T7j1DyWR/3r6APKblSJklCipC0rIOte58q+fPJ5CeT7oNk/zT/nRNC/YRl40aaBbp1sip7BLY7dcvjxWQStTqE6A+tQKtqJGhTl4Fs6GcvbvUxBTGjIXIWT5DQOql5OwV09+zHNp1J7N7RCzr4hE4zJClQrXADSCk6KFdPf/vUPb3M3l3l7ja3vq8aGoBM9RP8AKa9NmiHh+4Q8j5HzS/uuJMlLhU2r/k8qNrPZ0wr/AJBkL0hPguMhTro1oJSPLf7Vlrr+LCsjcCRNktKl8l46nGMxXbzcTOe11vOE7PWfOsdtnOJtrSQtQAGvOtDO7yL7nNwnNq6m1ukJV7ivUF5KIKE6HYVpcRtDuKLh9jBkHTnbdPriDKs4t2GT4cKAbrZUq6nIwPztn3SKQg/qH/WmfwxmK8czuNHfkKaiSHAhez8oJPmaEyqwUOx6llBIYajBlg8qZhHsKXHmYcdkuKZWCCl32IrPakrGESMdkJ/2u0vqSEq8+jdPD/ANvbzhGVWrwYi5LP8AMQj8q+2wofekzypJj4lzBBuzZAi3Jrw5CE+qvImkFGUtzfGg9Rqa9fdor45g4znv4u4x1Fps+KwAOy/am6/8TlwkMw47dsQlEZvob6NpIoFzTH3rjblPsBJW0A6yR6tGlegnpOx0jev7Vq8Rvmr+0j8CWHZlif8A6pswaQpNtDUcj9Q/N/eoub8TPKE5JQu+vNj0CVd6Vlhxq95E6uPZrdImLQOpQaHZP3NT2VcdZHhDUFeQREs/jUeIyQfL3Bq/4lhNeJQxk1J5o5EmaD+STTvvoOVGP5zlkslb17lKJ89uK3Qs2oJIB/V3rYJBRsVE1qIemHSD1JJV8vTy+p25yFf9SyaOeJLrK/xw4y9IU6ZDDifnP07Uth+X60U8cv8Ag8l2w76epSkEftVVla8e5bfj0io6EavJs+9Wx/FZzB+ZEZSVpB31d6ZHHvMtgVaWol5ZcYcSnRJG+9LDmyc7Di48oJIR4axsfegizyUPpQ6dHq891PD8PRlb3Mdn+RyMSv6+o8OUufJv8JdtmJx1dPkZXcFNI6PzVyPGd2jIXxo9gVHQqZnpZatwWtseA4rSlD0oWzzEU4rNihtwPtTmQ8g+2+9Tv8bTingPcP8ABZf56/8AWGdu+JTlCEkBV7U5/wBW6Jonxc8jR0APvtujy7jzqvKt9ZPbW/SvClE+lQFOhHreOo1oSyi/i1ucxIF2ssaQffp0a0X/AIh8YmJJfsa2VK9Wla1VdSArt2rXdZPfWiPM178P7gVvi6hLT2j4iMUixFxUpkIQpCkhSzvRIqs+cXWPec7nTojnWy658qj61IYbaI10uTsORZZ9xkKA8BmIPl6t/qPtU9zRhVkxWRaZNueYjzJkcKlWtCuoxVj3+tdWeLCCJSlLfWLe3QXLldWYjXm4rXn5D1NP1PTifC0+TH/9bcCIbCB+YjyNLLBLL0OpnyWnEqeT0sq9k+po5tNwby/myzY6hXVbbcfEWPRShSnytxsfiPQhLHkNSOjWhzia62i7oddbj3aMpMtvp3skeWvetDOM7zZzAHYUK3u26zvL0p89lvjXt7VYjIMZhZryFaHpLSDCtyNpY18pX6bFV++I3JY5viMWtz6CiIf5iGtdKfpSzDuS+0bGzA7Uapfcr6tRKiVHvvyNEUJCDCQSe9Da99/XZ3uiWAD+AR2rSVxSfe5B/hZAbDi2FhKhtKinzrGgrbeSpO0qB7EVeDAscxe78Y2X+IWyI8SwnrUpAHf60SS/hx4zya2ONNw/wUlY+R1pXbf2rNv/ACOpbTVYsO/CPDkD3K/4BzPl7uOM2R63P3BMMgMvt/MpCazSUQ+W+UBbbiJEdmMwT0qT0r6tVqX/ABG+/D1yxHYmuLetEhQUh4eTid+W/pTmVZbbd5tvzmwpS46E6LzfYLBHdJr26ymn/tUnRhFKlhxcwBxaA1IU/g15UWrtbyTDcc7fiW/RH1pbchYPIsNzVOYjLRFWvbqdf01eoNN7nRMeLjVqzWzq/D3W3LQ24Uefn23W/ZcktfMeCOSRHabu8dsN3GGnzeQB+dI96M8flNr5R6kwwU8RA7hTKsNtGJ3K35HPft0ll8TGnGexeCfJs/Q01XY9s+JaVbE9EmyMQGnGwUt9SXiT27+hqruaYw/jl0UpoLXAWr+U56pHohXsa2MR5VznA2Vx8fvDjDau4QdKANPOato8pxBB2sleVcNg8f8AI7uM264LmpjIAWVJ6VJJ79NQUSFJdta5qGVLYQroKgn5QfYmmQzyViPJ0dMTlCF+GvHSEtXqKNK2O3zgedT0TiGI3b4FlhZozcnLxMSmOxDWCPC9VqHode9e/ICOjDasxkH2EShUNFQCSR26d9xUrh8nweQLUd9X88d/amxyJasCiY5dnbNjslItXTCTNB+Rb3kVH96StqhX2bMVMsNvdffhJ8fTSSoo132delQY7GoQc1bKSI++eIiVYbY5ZGyh5adb9KWlg6Q0kEjWuwFDcnNchyeMxEvEpTqGHCvWtAE+homxPHLlkkpcG1K/mssqkLJPYJHc12Ln/iE7ma8lj/lVhAYf2uDZrhCYh3eclmOpfzdJ7io3mhyNfr5HjYlHdlW60REocea799eZoKnSVoskgtrPUnsSTrXvW3xJebyvInrBFWpMa6oMZ9xxHWASDrv6Vz5q5dnICH+HxfwVAYwIIIUUq8/f3rEsgdirR9KkJ8F6Jkr9pUUqeZfLHT676tdqa1q4tdxSczkt6Zj3WzMJT+PYc+RSAr1T76q/R17jq7LAGxE1GYkztohxnpHoBHR1VZngbiELt06453jijGkoCWlPthQQNeorcs/IXA2GXFSrRMdQ3HCnegxuovKUN9AOvSltyT8SNyvd2SvCXZ1oikadSVdl/t6VQLATxJiuzId+oZ5hyHgPEmSXPHsZxFb05ZSpcpbmgnXl0geQpAw4Fz5F5Dk3aYCUvP8AjOqSSd+yR9/KtJhq+Z3k/iOuvPy39dbyz20PME1Y22W3G+GeNG8mvjKPxDje4MdX53Vf8ah96Gyb1T6oe5UeKjkYC5LbpONx41nZaH8auOm2Ig7llOq1JGOp4sy6wTpLxRIcCkynfPqJG+1bvC897OeVbzn2ROeL+CRtlKu4SpW9AUxZ1kiZDk7uS3lkLYhAltt7+mn6/U1n8nJ+N+Dd7kgDZ91PqLC/815LYrVLVZrRLjmQkttzZKNaT6kbqulwnSrnOdmyXFuPOqK1rUd9RPnunZml1vXLXJDGF4u347XieEhLQ+Q+5+gFPzDvhdwvFrOg5QhFzuHQFLBPypV7UT+Vj4CcmHZgzq9x0TKHIYed/pNqUT6JFFMFJagoQ8kJWB3B7Vd6Rg2A2l4/g8dhs+QA6Aaqpn0aMjP56I0fpbC9AJGhU8DzaZJOl9Sq7FFeoE27kLLrbHbhwLy800jslPoKZGAciczz7s0qzXCRLbQruVpHQP31SOCR1kE1czhxq0wuB489HQysFRec3sn6VDzLV49JfgCT/wDJPB3Y/EmbHOeQ/wCLOAGGMjiNfx6IQvxW+/T71XDCeXsnwZpyJCdEmCvzYe7hJ9SPajvki/z8oeXZLDbpSmVq/rlJHV3/AMqx4hwA/ODUu/zg03vq8JsdyPY0LiZNFGN/7PW/1CbcWwWbWDd5zPI+QoLlrtlnlOKkLBUG0lQJpmcNfD1ydGyWJkCZKLO20QtQcUepafVJTTjxLH7XjVnUxYrYyhTST06TsqUPrXhnlK7NMvvyJkO2sQ1kutqPUogeY8/Ohx5F7wasZNLK7KhV23uMqfw5hNyLy7lFL/iN7eYSNJKx5qHsaiF8A8QDszi7HtsrUD/nQ1i/KlnuGV2+BYrvLvblxdIkBaSUsD/xuncllW9kEkDudVmPJZubinQMNxeJ9xBchcDceM4fOlWq1KgustFwONq35Dyqo1gyO7YflDV3sswxpcVwqbWob/bR9K+heeutNYhM6yNLR0D67FVok8b45kCehyL4DxHyvN+e6YeC/kvAhMiM2xQy9CQg54s+SW6DaM3x1gW8OqkyxEHR+Kc12Kv3pg8PzY9kx+ZlduxuCbS6XVrQ490vFkn8ut9wAaUc7g2422+NiTK6rc8dIcA7pNE7fF/J0XGF2rHbiqRb3QSG1HR0fMVsT5/EJ6MX2YbAECMLGcA4WuM2dJRco60SpiZjTT+0eCg/ma369zRgiFg+K3oWyyzLMxGmNvobkpfT1bUg6Se/kO1BOBWVWNYG3CyywPplR1KUEmOVhQ+4pacrNNXOfFVjFmmJd6tueHHUnQPtU/ysa0b5iBpisp1GBaeE7P1yEZZmFmDTiT0JYkJI7nzPeiCdfeDeN7M5FiX+P1qW2sfgmvEWHEeZ330DS/4Vx6azOdVkVhmLS4sJH4poka/epflzhSw3XLY9xx9xFua6NSUNp7H7D3qk+Txsf2Zb+M5OgYp8gzvEJ07InbdZy9Kmy0uwpyz0qbAO9a+tTWV8s23JeImbTKckovSulCkI7IKQPU+pqPPCMqblce22OQosBHU6+76Uwo/DONY9EUp9Kp76kglTp+UH6VRlfybErr+p9w2rCJ/tJnibhTA79hEC7Xi3KnPvJ6lFThHSf2NNVv4ceI32NqxpPlrfiq/81pcRBDVhdt6G/CQ050hI9BTjYbCYnYnyr59kedyrLj8bdSd2OtY3F/ZeCeOcbKXrZblo6F9ZQTsKUPLf0qv3PvCfIeXZHJvcO7NToiNhiIk9IaT/AMIFPnkfl2xYHbXlSFKfkJHSG0e/1qCtPIFuyrFWbyl1sJU31qShWyg+33prjeQz01aRsRa1K2nRlMMZv2RcUon2y62OUhLq0qO0EAlPuayZtz3kmUWMWSE23bbfrSmmR8yvuatpd7Ha8rtOrjEakNuoKiHACoD/AEqvOfcEQmVOzbE94HWSA35p3960OL5OjIcG5dNK7MZ0XSGZfhYu0CxXa9359vqnJQGoyiPInzqQ5Y5J5miT3JqyI0DqPQqMOoAfU0vMJXeePb0+zcre65Ce11raHUO3tVhGbxZMl4vuavkcjIjKPS6PmSdeu6jmW8ckNx5IZ1VGqi37lU5fK+eyv61/kd+/kBW9Cfl3CCibNW4+878xWruTQFMCBOe8I/L1kDf3pvY27DcxSD1Rx1Jb6T/etXi41ajaqBuK7Xdj2YmB/VPYH71ZDhi4ynONZEZL/wDLQ/0lseXeq3gbc8t1YzgqC45gs51aSEGQCj02dUm/kAC4pMM8adXCTktZTdg6Gx8nYAdtUW23MYkK4s2x9l2QA0VLLSNkH0FCF3X+DupdWjqCTsp3U9jdwQ8tTrLLafE0VLCRv7Vi6H5jk45TQ3qN+9SQXA5Du99kKxt5Fot0lYIMkHqSB5kUU498ONllSUzcnus27vrV4jqQoobJPuKhbnyti+GM9c6UJMjWxHaXvf8A4pSZf8VuYXFxyLjHh2uGfl8trI+9NMajMyekHERPlGtT2dy8uOYfhuF2vrt1vttuQga8RQT1f3rddyDHkq6U3qEsnv8AI4Nf518rbryHmF5Cv4hkM5zq80l06P7VtYxn0+xurMpT0ttfYhTh7Vfk/wAae9Nu3cGx8kI259DOS58eRjqERZTDwW4BptQNAdngFa0dunR86R2F8s4ytf4ae7KjhRH9RZUlJqwuLTLdc46ZECaxJbA6gW1AkfcVifI+GyMVtKDqavGzK7Brc4+21dsyiWhakhEcBRT701bREjxI5S2kfKnsNVW9vJ3I/I8m4IAUUOkFB2ntTys+ROXSwKetzaXJfTpLajrZ+tDLiWIy8t9zsm1QvUkbnk2NQbt/DZ10jIlHQ8FagCd/SofNcghYpj7dyMaMtCnUo24E9waUl/w9V55Bl3nL0OxJ76QmGIiStKFD9R+tZL1wDlWTQkM3bkGS+z2UhBSdJ9u1aenFx1UF7IjexyehGQrJro/fI8ZvHVGBJb62pIIKSen0/ehO4T58wvNXOIiHKSVDwwrZI32NQCOCs9YjMRovJElKYnZpBSdAfTvUhA4/u+Luyp9+vbt2mu6CXFA6SKq8hXjGs/G2zLsUv8m2mKwTBCylJ7hLvymie9RwtTg7AEbFLW8XBu3XVEgupb8NYJ6j/oKZEqfCex+LcnpCA0pvZUo9IrL34V7lSBuPxfWo2TN/jBxuPdrgw8tDaSOvqWdU14+U401tk3mEhY7KQXAapjnPJOM2xS2o94WpwjSkxj319xSSyPkcTIjke0tyGer/AHynT1VpfGfxm23T2dRT5DMr10Z9J77Z8Myq3vMPIts7xBop2kk/Y0icn4Ct8dbj+I3ebZ3t9SWUr20o+xH3qlNtzfJ7VJ8aBfZjK09xpw00sX+JvNrQUMXV1Nxj+RDg76rSP4jJx1/4tvUS1Xox+3qNizuZ3xxebhJyiHJvMR9IV40Y7SjQ9q7h5fY8gTJetU8xHXz1ORZH6D6jv5VuWPnbEsuiBhbogyFjpLLx+Uk1E32yWB6b/EW4TSHj8wdZUNK/tSx3ZSfyE0Yxpr5H6HqQktCv4sSy4gp9QnyNbN+mrh8Y3dzq6dtFJ6dDz+1Y2Ep/ElZSB6arYzKGqTxBdy0DsNhRA9aHxMpjkhQfrDcmnVOxKnudz1gfqNOnFm4QxGF1uAKKNnZpKuk9Sk+x3TGsqHf4FHAKtBOhqvqOMNDqYuxu4uC2reyRqm1gfMa8SxBVgdtbT7XX1hfkqlV5jvXY9KHycSvITTyddrVnaxsXHlqDcVlxdoWF+g69Chm5ck5DIaUxb3PwLJ7aa89fegsknzPrWQeVUV+Kx6tcVl1mba/RM7cXLmSCp1xS1rPmpVbQx+4uNdYbGj67rXQSHEaPrRnblqMAbUfI+tW3kVDSdSdS/J7gPIt78ZfStI39DWHw3NeXfdS1yJMxWyfOtYfl/eurY6lNi6OhNVKXBs+R9xRLjOcZPiVxRLs1ydZWDsp3tKvuKgl+dePUVbZRW66YSCWsp6Mcma8/z8wwaLbTYYsC5tLCnJ8VPSpz71McVfEldMMjuwb9CVdmFd0K6iFJ/ekHs+ORs61W3D8qBbx1FiaKy/8AKs37luz8XdpXpwYc6Vb2Cpe/866X8YcHav8A7TeSN7GntaqqbfdXfvXTwHtQy+AxG7ZZL8uwS1rfxh287UcSeJ9/GNCub/FVdb/ZFQMcx9FtUoEF5aytXf71XVAGj2HnXZJ6x3PlXJ4fFrbpZ42bZroxi8e8uS8RvE25ZBZW7+p5J6ES1FSUq99VC5xylmGbzlKkOmHFJ/lxGD0oSPTsKFkk9R7/AKa6b7qG6YjAoGmCyhs20r7mn/D57x6u6ifMk1kGOXNSQQ2CD9ammCfD8zU7GJ/Dp7mjK61I1/kFN7H3Ar/C93UAQwNe+63ouDZBIHWywj91CjZnvHG6l7WT0HuaI/HUzwXE9RdDAcnZd6wygK9CF+VFFmVyJYAEJ3JjAd0LX1dvait8nY71I2vu24D3GvWhsjDqYaYbln5dlZ+pkEzlszxit2zrSv8AUlK9ipeVyTJViku2DHyr8Q2W/nX5VAyEI/HvfKnzPpWrI7Ru1LR4XGV+YEPXyNzpomLo4xdXnVOBgDrJOt+VMqxQhHsTLMgBLiRoisNtJL6Nnff1qRkdpCgO1afHx0UdRRc5Jn//2Q==" alt="شعار طلائع الغد" class="w-10 h-10 rounded-full object-cover bg-plum-950" />
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm md:text-base font-black text-white truncate">مدينة الألعاب الذكية</h1>
+          <p class="text-[11px] text-gold-300 font-bold truncate">عباقرة طلائع الغد • نتعلم • نتميز • نتقدم</p>
+        </div>
+      </div>
+
+      <!-- Player XP / Coins Pill -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <div class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-plum-800/80 border border-gold-400/30 text-xs font-extrabold">
+          <i data-lucide="zap" class="w-3.5 h-3.5 text-gold-300"></i>
+          <span id="hdr-xp" class="text-gold-200">0 XP</span>
+        </div>
+        <button type="button" id="btn-sound" class="p-2 rounded-xl bg-plum-800/80 hover:bg-plum-700 border border-gold-400/30 text-gold-300 transition-all" aria-label="تبديل الصوت">
+          <i id="sound-icon" data-lucide="volume-2" class="w-4 h-4"></i>
+        </button>
+        <button type="button" id="btn-judge-info" class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-gold-400/15 hover:bg-gold-400/25 border border-gold-400/40 text-gold-200 text-xs font-bold transition-all">
+          <i data-lucide="award" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">التحكيم</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-6xl mx-auto px-4 pt-4 space-y-5">
+
+    <!-- ==================== VIEW 1: CITY HUB ==================== -->
+    <section id="view-hub" class="view-section active space-y-5">
+      <!-- Player Profile & Adaptive AI Banner -->
+      <div class="glass-panel rounded-3xl p-4 md:p-6 relative overflow-hidden shadow-2xl">
+        <div class="absolute -left-12 -top-12 w-44 h-44 rounded-full bg-gold-400/10 blur-2xl pointer-events-none"></div>
+        <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5 w-full md:w-auto">
+            <div class="w-14 h-14 rounded-2xl gold-btn flex flex-col items-center justify-center shrink-0 shadow-lg">
+              <span class="text-[10px] font-extrabold leading-none">المستوى</span>
+              <span id="player-level" class="text-2xl font-black leading-tight">1</span>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h2 id="player-name-display" class="text-base md:text-xl font-black text-white truncate">عبقري طلائع الغد</h2>
+                <span id="player-rank-badge" class="px-2.5 py-0.5 rounded-full bg-gold-400/20 border border-gold-400/40 text-gold-200 text-[10px] font-extrabold">مستكشف ذكي</span>
+              </div>
+              <div class="mt-2 flex items-center gap-2">
+                <div class="flex-1 h-2.5 rounded-full bg-plum-950 overflow-hidden border border-plum-700">
+                  <div id="xp-bar" class="h-full gold-btn transition-all duration-500" style="width: 15%"></div>
+                </div>
+                <span id="xp-text" class="text-[11px] font-bold text-gold-200 shrink-0">0 / 100 XP</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Adaptive AI Difficulty Indicator + Stage Selector -->
+          <div class="flex flex-wrap items-center gap-2 w-full md:w-auto justify-between md:justify-end">
+            <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/40">
+              <i data-lucide="cpu" class="w-4 h-4 text-emerald-300"></i>
+              <div class="text-right">
+                <p class="text-[10px] text-emerald-200 font-bold leading-none">الذكاء التكيفي AI</p>
+                <p id="ai-diff-label" class="text-xs font-black text-white">متوسط (تلقائي)</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1 bg-plum-950/80 p-1 rounded-xl border border-plum-700">
+              <button type="button" data-stage="primary" class="hub-stage-btn px-2.5 py-1 rounded-lg text-[11px] font-bold text-plum-200">ابتدائي</button>
+              <button type="button" data-stage="basic" class="hub-stage-btn px-2.5 py-1 rounded-lg text-[11px] font-bold text-plum-200">أساسي</button>
+              <button type="button" data-stage="secondary" class="hub-stage-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-gold-400 text-plum-950">ثانوي</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Playable Attractions Grid -->
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm md:text-base font-black text-gold-200 flex items-center gap-2">
+            <i data-lucide="gamepad-2" class="w-5 h-5 text-gold-400"></i>
+            <span>اختر لعبتك داخل المدينة الذكية (4 ألعاب تفاعلية)</span>
+          </h3>
+          <button type="button" id="btn-edit-player" class="text-xs font-bold text-plum-200 hover:text-gold-300 flex items-center gap-1">
+            <i data-lucide="user-pen" class="w-3.5 h-3.5"></i>
+            <span>تخصيص اللاعب</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- Game 1: Speed Genius Arena -->
+          <div class="glass-panel rounded-3xl p-5 hover:border-gold-400/70 transition-all flex flex-col justify-between gap-4 shadow-xl">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-600 text-white flex items-center justify-center shadow-lg">
+                  <i data-lucide="sparkles" class="w-6 h-6"></i>
+                </span>
+                <span class="px-2.5 py-1 rounded-full bg-gold-400/15 text-gold-300 text-[10px] font-extrabold border border-gold-400/30">مدعومة بـ Gemini AI</span>
+              </div>
+              <h4 class="text-base md:text-lg font-black text-white">1. حلبة العباقرة الذكية</h4>
+              <p class="text-xs text-plum-200 leading-relaxed">تحدي أسئلة سريعة بذكاء متكيّف يتصاعد مع مهارتك، مع وسائل مساعدة ومولّد أسئلة فوري في أي مادة!</p>
+            </div>
+            <button type="button" data-open-game="quiz" class="open-game-btn w-full py-2.5 rounded-xl gold-btn font-black text-xs md:text-sm shadow-lg hover:brightness-105 active:scale-95 transition-all flex items-center justify-center gap-2">
+              <i data-lucide="play" class="w-4 h-4"></i>
+              <span>العب الآن</span>
+            </button>
+          </div>
+
+          <!-- Game 2: Math Rocket Canvas Arcade -->
+          <div class="glass-panel rounded-3xl p-5 hover:border-gold-400/70 transition-all flex flex-col justify-between gap-4 shadow-xl">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="w-12 h-12 rounded-2xl bg-gradient-to-br from-fuchsia-500 to-purple-700 text-white flex items-center justify-center shadow-lg">
+                  <i data-lucide="rocket" class="w-6 h-6"></i>
+                </span>
+                <span class="px-2.5 py-1 rounded-full bg-fuchsia-500/20 text-fuchsia-200 text-[10px] font-extrabold border border-fuchsia-400/30">لعبة حركة 2D</span>
+              </div>
+              <h4 class="text-base md:text-lg font-black text-white">2. صاروخ الحساب الذهني</h4>
+              <p class="text-xs text-plum-200 leading-relaxed">قُد صاروخ طلائع الغد بين الكواكب واخترق بوابة الناتج الصحيح للمعادلة قبل الاصطدام!</p>
+            </div>
+            <button type="button" data-open-game="rocket" class="open-game-btn w-full py-2.5 rounded-xl gold-btn font-black text-xs md:text-sm shadow-lg hover:brightness-105 active:scale-95 transition-all flex items-center justify-center gap-2">
+              <i data-lucide="play" class="w-4 h-4"></i>
+              <span>انطلق بالصاروخ</span>
+            </button>
+          </div>
+
+          <!-- Game 3: Science Memory Tower -->
+          <div class="glass-panel rounded-3xl p-5 hover:border-gold-400/70 transition-all flex flex-col justify-between gap-4 shadow-xl">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 text-white flex items-center justify-center shadow-lg">
+                  <i data-lucide="brain" class="w-6 h-6"></i>
+                </span>
+                <span class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-200 text-[10px] font-extrabold border border-emerald-400/30">ذاكرة ومناهج</span>
+              </div>
+              <h4 class="text-base md:text-lg font-black text-white">3. برج الذاكرة العلمية</h4>
+              <p class="text-xs text-plum-200 leading-relaxed">طابق الرموز الكيميائية والقوانين الفيزيائية والمفاهيم الدراسية بأقل عدد محاولات لتربح 3 نجوم!</p>
+            </div>
+            <button type="button" data-open-game="memory" class="open-game-btn w-full py-2.5 rounded-xl gold-btn font-black text-xs md:text-sm shadow-lg hover:brightness-105 active:scale-95 transition-all flex items-center justify-center gap-2">
+              <i data-lucide="play" class="w-4 h-4"></i>
+              <span>اختبر ذاكرتك</span>
+            </button>
+          </div>
+
+          <!-- Game 4: Lightning True/False -->
+          <div class="glass-panel rounded-3xl p-5 hover:border-gold-400/70 transition-all flex flex-col justify-between gap-4 shadow-xl">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-400 to-blue-600 text-white flex items-center justify-center shadow-lg">
+                  <i data-lucide="zap" class="w-6 h-6"></i>
+                </span>
+                <span class="px-2.5 py-1 rounded-full bg-sky-500/20 text-sky-200 text-[10px] font-extrabold border border-sky-400/30">تحدي 30 ثانية</span>
+              </div>
+              <h4 class="text-base md:text-lg font-black text-white">4. برق «صح أم خطأ»</h4>
+              <p class="text-xs text-plum-200 leading-relaxed">سباق سرعة بديهة خلال 30 ثانية! احكم على الحقائق العلمية والتقنية بسرعة واضرب نقاطك في مضاعف السلسلة.</p>
+            </div>
+            <button type="button" data-open-game="blitz" class="open-game-btn w-full py-2.5 rounded-xl gold-btn font-black text-xs md:text-sm shadow-lg hover:brightness-105 active:scale-95 transition-all flex items-center justify-center gap-2">
+              <i data-lucide="play" class="w-4 h-4"></i>
+              <span>ابدأ السباق</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Badges & Leaderboard Preview -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-6 glass-panel rounded-3xl p-4 md:p-5 space-y-3">
+          <h3 class="font-black text-sm text-gold-200 flex items-center gap-2">
+            <i data-lucide="medal" class="w-4 h-4 text-gold-400"></i>
+            <span>أوسمة العباقرة</span>
+          </h3>
+          <div id="badges-grid" class="grid grid-cols-3 gap-2"></div>
+        </div>
+
+        <div class="lg:col-span-6 glass-panel rounded-3xl p-4 md:p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-black text-sm text-gold-200 flex items-center gap-2">
+              <i data-lucide="trophy" class="w-4 h-4 text-gold-400"></i>
+              <span>لوحة شرف عباقرة طلائع الغد</span>
+            </h3>
+            <span class="text-[10px] font-bold text-plum-300">فرع البنين & البنات</span>
+          </div>
+          <div id="leaderboard-list" class="space-y-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: GAME 1 - SPEED GENIUS ARENA ==================== -->
+    <section id="view-quiz" class="view-section space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <button type="button" class="back-hub-btn px-3 py-1.5 rounded-xl bg-plum-800 hover:bg-plum-700 border border-gold-400/30 text-xs font-bold flex items-center gap-1.5">
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          <span>العودة للمدينة</span>
+        </button>
+        <div class="flex items-center gap-2">
+          <span id="quiz-streak-pill" class="px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200 text-xs font-black">🔥 سلسلة: 0</span>
+          <span id="quiz-score-pill" class="px-2.5 py-1 rounded-full bg-gold-400/20 border border-gold-400/40 text-gold-200 text-xs font-black">0 نقطة</span>
+        </div>
+      </div>
+
+      <!-- AI Custom Topic Bar -->
+      <div class="glass-panel rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 flex-1 min-w-[200px]">
+          <i data-lucide="wand-sparkles" class="w-4 h-4 text-gold-300 shrink-0"></i>
+          <input id="ai-topic-input" type="text" placeholder="اكتب أي درس ليولّد لك الذكاء الاصطناعي أسئلة (مثال: الفيزياء النووية)..." class="flex-1 bg-plum-950/80 border border-plum-700 rounded-xl px-3 py-1.5 text-xs text-white placeholder-plum-300 focus:outline-none focus:border-gold-400" />
+        </div>
+        <button type="button" id="btn-gen-ai-quiz" class="px-3.5 py-1.5 rounded-xl gold-btn font-extrabold text-xs shrink-0 flex items-center gap-1.5">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+          <span>توليد بالذكاء الاصطناعي</span>
+        </button>
+      </div>
+
+      <!-- Quiz Arena Card -->
+      <div class="glass-panel rounded-3xl p-5 md:p-6 space-y-4 shadow-2xl">
+        <div class="flex items-center justify-between text-xs font-bold text-plum-200">
+          <span id="quiz-progress-label">السؤال 1 من 6</span>
+          <span id="quiz-subject-tag" class="px-2.5 py-0.5 rounded-full bg-plum-800 text-gold-300">علوم</span>
+          <span id="quiz-timer-label" class="text-gold-300 font-black">15 ث</span>
+        </div>
+
+        <div class="h-2 rounded-full bg-plum-950 overflow-hidden">
+          <div id="quiz-timer-bar" class="h-full bg-gradient-to-l from-gold-300 to-emerald-400 transition-all duration-1000" style="width: 100%"></div>
+        </div>
+
+        <h3 id="quiz-question" class="text-base md:text-xl font-black text-white leading-relaxed py-2">جاري تجهيز السؤال...</h3>
+
+        <div id="quiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+
+        <!-- Lifelines & Feedback -->
+        <div id="quiz-feedback" class="hidden p-3 rounded-2xl text-xs font-bold leading-relaxed"></div>
+
+        <div class="flex items-center justify-between pt-2 border-t border-plum-800/80 gap-2">
+          <div class="flex items-center gap-2">
+            <button type="button" id="btn-lifeline-5050" class="px-3 py-1.5 rounded-xl bg-plum-800 hover:bg-plum-700 border border-plum-600 text-xs font-bold text-gold-200 transition-all">50/50 حذف إجابتين</button>
+            <button type="button" id="btn-lifeline-hint" class="px-3 py-1.5 rounded-xl bg-plum-800 hover:bg-plum-700 border border-plum-600 text-xs font-bold text-sky-200 transition-all">💡 تلميح ذكي</button>
+          </div>
+          <button type="button" id="btn-quiz-next" class="hidden px-5 py-2 rounded-xl gold-btn font-black text-xs shadow-md">السؤال التالي ←</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: GAME 2 - MATH ROCKET ARCADE ==================== -->
+    <section id="view-rocket" class="view-section space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <button type="button" class="back-hub-btn px-3 py-1.5 rounded-xl bg-plum-800 hover:bg-plum-700 border border-gold-400/30 text-xs font-bold flex items-center gap-1.5">
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          <span>العودة للمدينة</span>
+        </button>
+        <div class="flex items-center gap-2">
+          <span id="rocket-lives" class="px-2.5 py-1 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-200 text-xs font-black">❤️❤️❤️</span>
+          <span id="rocket-score" class="px-2.5 py-1 rounded-full bg-gold-400/20 border border-gold-400/40 text-gold-200 text-xs font-black">0 نقطة</span>
+        </div>
+      </div>
+
+      <!-- Live Equation Banner -->
+      <div class="glass-panel rounded-2xl p-3 text-center border-2 border-gold-400/50">
+        <p class="text-[11px] font-bold text-gold-200">وجّه الصاروخ نحو بوابة الناتج الصحيح:</p>
+        <p id="rocket-equation" class="text-2xl md:text-3xl font-black text-white tracking-wider mt-0.5" dir="ltr">7 × 8 = ?</p>
+      </div>
+
+      <!-- Canvas Arena -->
+      <div id="rocket-canvas-wrap" class="relative w-full h-[360px] md:h-[400px] rounded-3xl overflow-hidden border-2 border-gold-400/40 bg-plum-950 shadow-2xl">
+        <canvas id="rocket-canvas" class="w-full h-full block"></canvas>
+
+        <!-- Start / Game Over Overlay -->
+        <div id="rocket-overlay" class="absolute inset-0 bg-plum-950/85 backdrop-blur-sm flex flex-col items-center justify-center p-5 text-center space-y-3">
+          <span class="w-16 h-16 rounded-3xl gold-btn flex items-center justify-center shadow-xl">
+            <i data-lucide="rocket" class="w-8 h-8"></i>
+          </span>
+          <h3 id="rocket-overlay-title" class="text-xl font-black text-white">صاروخ الحساب الذهني</h3>
+          <p id="rocket-overlay-sub" class="text-xs text-plum-200 max-w-xs leading-relaxed">حرّك الصاروخ يميناً ويساراً (بأزرار اللمس أو الأسهم) لاختراق البوابة التي تحمل الإجابة الصحيحة!</p>
+          <button type="button" id="btn-rocket-start" class="px-7 py-2.5 rounded-xl gold-btn font-black text-sm shadow-xl active:scale-95 transition-all">ابدأ الانطلاق 🚀</button>
+        </div>
+      </div>
+
+      <!-- Touch Controls for Phone -->
+      <div class="grid grid-cols-3 gap-2.5">
+        <button type="button" data-lane="0" class="rocket-lane-btn py-3.5 rounded-2xl bg-plum-800 hover:bg-plum-700 active:bg-gold-400 active:text-plum-950 border border-gold-400/30 font-black text-sm transition-all">المسار الأيمن →</button>
+        <button type="button" data-lane="1" class="rocket-lane-btn py-3.5 rounded-2xl bg-plum-800 hover:bg-plum-700 active:bg-gold-400 active:text-plum-950 border border-gold-400/30 font-black text-sm transition-all">الوسط ↑</button>
+        <button type="button" data-lane="2" class="rocket-lane-btn py-3.5 rounded-2xl bg-plum-800 hover:bg-plum-700 active:bg-gold-400 active:text-plum-950 border border-gold-400/30 font-black text-sm transition-all">← المسار الأيسر</button>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: GAME 3 - SCIENCE MEMORY TOWER ==================== -->
+    <section id="view-memory" class="view-section space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <button type="button" class="back-hub-btn px-3 py-1.5 rounded-xl bg-plum-800 hover:bg-plum-700 border border-gold-400/30 text-xs font-bold flex items-center gap-1.5">
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          <span>العودة للمدينة</span>
+        </button>
+        <div class="flex items-center gap-2">
+          <span id="mem-moves" class="px-2.5 py-1 rounded-full bg-plum-800 border border-plum-600 text-xs font-bold">المحاولات: 0</span>
+          <span id="mem-pairs" class="px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-black">0 / 6</span>
+        </div>
+      </div>
+
+      <div class="glass-panel rounded-3xl p-4 md:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-black text-base text-white">برج الذاكرة العلمية</h3>
+            <p class="text-[11px] text-plum-200">طابق كل مفهوم علمي مع رمزه أو تعريفه الصحيح</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <select id="mem-deck-select" class="px-3 py-1.5 rounded-xl bg-plum-950 border border-gold-400/40 text-xs font-bold text-gold-200 focus:outline-none">
+              <option value="science">الكيمياء والفيزياء</option>
+              <option value="math">الرياضيات والمنطق</option>
+              <option value="tech">التقنية والذكاء الاصطناعي</option>
+            </select>
+            <button type="button" id="btn-mem-restart" class="px-3 py-1.5 rounded-xl gold-btn font-extrabold text-xs">جولة جديدة</button>
+          </div>
+        </div>
+
+        <div id="memory-grid" class="grid grid-cols-3 sm:grid-cols-4 gap-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: GAME 4 - LIGHTNING TRUE/FALSE ==================== -->
+    <section id="view-blitz" class="view-section space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <button type="button" class="back-hub-btn px-3 py-1.5 rounded-xl bg-plum-800 hover:bg-plum-700 border border-gold-400/30 text-xs font-bold flex items-center gap-1.5">
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          <span>العودة للمدينة</span>
+        </button>
+        <div class="flex items-center gap-2">
+          <span id="blitz-timer" class="px-3 py-1 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-200 text-xs font-black">⏱️ 30 ث</span>
+          <span id="blitz-score" class="px-3 py-1 rounded-full bg-gold-400/20 border border-gold-400/40 text-gold-200 text-xs font-black">0 نقطة</span>
+        </div>
+      </div>
+
+      <div class="glass-panel rounded-3xl p-6 text-center space-y-5 shadow-2xl min-h-[320px] flex flex-col justify-center">
+        <div id="blitz-start-box" class="space-y-3">
+          <span class="w-16 h-16 mx-auto rounded-3xl bg-gradient-to-br from-sky-400 to-blue-600 text-white flex items-center justify-center shadow-xl">
+            <i data-lucide="zap" class="w-8 h-8"></i>
+          </span>
+          <h3 class="text-xl font-black text-white">تحدي برق «صح أم خطأ»</h3>
+          <p class="text-xs text-plum-200 max-w-sm mx-auto leading-relaxed">لديك 30 ثانية فقط! أجب على أكبر عدد من الحقائق العلمية والتقنية بشكل صحيح لتضاعف نقاطك.</p>
+          <button type="button" id="btn-blitz-start" class="px-8 py-3 rounded-xl gold-btn font-black text-sm shadow-xl active:scale-95 transition-all">ابدأ التحدي ⚡</button>
+        </div>
+
+        <div id="blitz-play-box" class="hidden space-y-5">
+          <span id="blitz-combo" class="inline-block px-3 py-1 rounded-full bg-amber-500/20 text-amber-200 text-xs font-black">سلسلة: 0</span>
+          <h3 id="blitz-statement" class="text-lg md:text-2xl font-black text-white leading-relaxed min-h-[72px] flex items-center justify-center"></h3>
+          <p id="blitz-last-note" class="text-xs font-bold min-h-[20px] text-gold-200"></p>
+          <div class="grid grid-cols-2 gap-3 pt-2">
+            <button type="button" id="btn-blitz-true" class="py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-white font-black text-lg shadow-lg transition-all">✓ صح</button>
+            <button type="button" id="btn-blitz-false" class="py-4 rounded-2xl bg-rose-500 hover:bg-rose-400 active:scale-95 text-white font-black text-lg shadow-lg transition-all">✗ خطأ</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Quick Navigation (Mobile) -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-plum-950/95 border-t border-gold-400/25 backdrop-blur-md px-2 py-1.5" aria-label="التنقل السفلي">
+    <div class="grid grid-cols-5 gap-1">
+      <button type="button" data-quick-view="hub" class="m-nav-btn flex flex-col items-center py-1 rounded-xl text-gold-300 bg-plum-800/80 font-extrabold">
+        <i data-lucide="castle" class="w-4 h-4"></i>
+        <span class="text-[10px] mt-0.5">المدينة</span>
+      </button>
+      <button type="button" data-quick-view="quiz" class="m-nav-btn flex flex-col items-center py-1 rounded-xl text-plum-300 font-bold">
+        <i data-lucide="sparkles" class="w-4 h-4"></i>
+        <span class="text-[10px] mt-0.5">العباقرة</span>
+      </button>
+      <button type="button" data-quick-view="rocket" class="m-nav-btn flex flex-col items-center py-1 rounded-xl text-plum-300 font-bold">
+        <i data-lucide="rocket" class="w-4 h-4"></i>
+        <span class="text-[10px] mt-0.5">الصاروخ</span>
+      </button>
+      <button type="button" data-quick-view="memory" class="m-nav-btn flex flex-col items-center py-1 rounded-xl text-plum-300 font-bold">
+        <i data-lucide="brain" class="w-4 h-4"></i>
+        <span class="text-[10px] mt-0.5">الذاكرة</span>
+      </button>
+      <button type="button" data-quick-view="blitz" class="m-nav-btn flex flex-col items-center py-1 rounded-xl text-plum-300 font-bold">
+        <i data-lucide="zap" class="w-4 h-4"></i>
+        <span class="text-[10px] mt-0.5">البرق</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Modal: Player Customization -->
+  <div id="modal-player" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl max-w-sm w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-black text-base text-white">تخصيص ملف اللاعب</h3>
+        <button type="button" id="btn-close-player" class="p-1 text-plum-300 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label for="inp-player-name" class="block text-xs font-bold text-gold-200 mb-1">اسم اللاعب</label>
+          <input id="inp-player-name" type="text" placeholder="مثال: مالك علي" class="w-full px-3 py-2 rounded-xl bg-plum-950 border border-plum-700 text-xs text-white focus:outline-none focus:border-gold-400" />
+        </div>
+        <div>
+          <label for="inp-player-branch" class="block text-xs font-bold text-gold-200 mb-1">الفرع</label>
+          <select id="inp-player-branch" class="w-full px-3 py-2 rounded-xl bg-plum-950 border border-plum-700 text-xs text-white focus:outline-none focus:border-gold-400">
+            <option value="فرع البنين">فرع البنين</option>
+            <option value="فرع البنات">فرع البنات</option>
+          </select>
+        </div>
+      </div>
+      <button type="button" id="btn-save-player" class="w-full py-2.5 rounded-xl gold-btn font-black text-xs">حفظ البيانات</button>
+    </div>
+  </div>
+
+  <!-- Modal: Judge Info -->
+  <div id="modal-judge" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl max-w-lg w-full p-5 space-y-3.5 shadow-2xl max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="font-black text-base text-gold-300">بطاقة التحكيم – مدينة الألعاب الذكية</h3>
+        <button type="button" id="btn-close-judge" class="p-1 text-plum-300 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="space-y-2.5 text-xs text-plum-100 leading-relaxed">
+        <div class="p-3 rounded-2xl bg-plum-950/70 border border-plum-800">
+          <p class="font-extrabold text-gold-300 mb-1">1. التلعيب التعليمي المتكامل (Gamification)</p>
+          <p>تضم المدينة 4 ألعاب تعليمية حقيقية (حلبة العباقرة، لعبة الصاروخ 2D على Canvas، برج الذاكرة العلمية، وبرق صح أم خطأ) مع مؤثرات صوتية مبرمجة بـ Web Audio API ونظام مستويات وأوسمة ولوحة شرف.</p>
+        </div>
+        <div class="p-3 rounded-2xl bg-plum-950/70 border border-plum-800">
+          <p class="font-extrabold text-gold-300 mb-1">2. الذكاء الاصطناعي التكيفي (Adaptive AI)</p>
+          <p>يراقب النظام سلسلة إجابات الطالب في الوقت الفعلي ليرفع مستوى الصعوبة تلقائياً إلى «عبقري» مع مضاعفة نقاط XP أو يبسّط التحدي عند الحاجة، مع دعم توليد أسئلة فورية في أي موضوع عبر Gemini API.</p>
+        </div>
+        <div class="p-3 rounded-2xl bg-plum-950/70 border border-plum-800">
+          <p class="font-extrabold text-gold-300 mb-1">3. تصميم Mobile-First للعرض المباشر</p>
+          <p>جميع الألعاب مزودة بأزرار لمس سريعة للجوال بجانب لوحة المفاتيح، وتحفظ تقدم الطالب محلياً، وتحمل الهوية البصرية الرسمية لمدارس طلائع الغد.</p>
+        </div>
+      </div>
+      <div class="flex justify-end">
+        <button type="button" id="btn-ok-judge" class="px-5 py-2 rounded-xl gold-btn font-black text-xs">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      function loadStore(key, fb) {
+        try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fb; } catch (e) { return fb; }
+      }
+      function saveStore(key, val) {
+        try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+      }
+
+      // ---------- Sound Engine (Web Audio API) ----------
+      let soundEnabled = true;
+      let audioCtx = null;
+      function initAudio() {
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) audioCtx = new Ctx();
+          }
+          if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+        } catch (e) {}
+      }
+      function playTone(freq, dur, type) {
+        if (!soundEnabled) return;
+        initAudio();
+        if (!audioCtx) return;
+        try {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type || 'sine';
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (dur || 0.2));
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + (dur || 0.2));
+        } catch (e) {}
+      }
+      function sfxCorrect() { playTone(587, 0.12, 'triangle'); setTimeout(function () { playTone(880, 0.22, 'triangle'); }, 90); }
+      function sfxWrong() { playTone(220, 0.22, 'sawtooth'); setTimeout(function () { playTone(165, 0.25, 'sawtooth'); }, 110); }
+      function sfxClick() { playTone(520, 0.06, 'sine'); }
+      function sfxWin() {
+        [523, 659, 784, 1046].forEach(function (f, i) {
+          setTimeout(function () { playTone(f, 0.22, 'triangle'); }, i * 100);
+        });
+        if (typeof confetti === 'function') {
+          confetti({ particleCount: 70, spread: 65, origin: { y: 0.6 }, colors: ['#D4AF37', '#F3E3A8', '#82348F', '#10B981'] });
+        }
+      }
+
+      function toast(msg, type) {
+        const box = document.getElementById('toast-box');
+        if (!box) return;
+        const cls = type === 'win' ? 'bg-emerald-600 border-emerald-300 text-white' :
+                    type === 'err' ? 'bg-rose-600 border-rose-300 text-white' :
+                    'bg-plum-800 border-gold-400/60 text-gold-200';
+        const el = document.createElement('div');
+        el.className = 'pointer-events-auto px-4 py-2.5 rounded-2xl border shadow-xl text-xs font-extrabold text-center ' + cls;
+        el.textContent = msg;
+        box.appendChild(el);
+        setTimeout(function () { el.remove(); }, 2600);
+      }
+
+      // ---------- Player State ----------
+      const player = loadStore('tg_games_player', {
+        name: 'عبقري طلائع الغد',
+        branch: 'فرع البنين',
+        stage: 'secondary',
+        xp: 40,
+        aiDiff: 1, // 0=سهل, 1=متوسط, 2=عبقري
+        badges: ['start']
+      });
+
+      const DEFAULT_LEADERBOARD = [
+        { name: 'أحمد العبقري', branch: 'فرع البنين', xp: 420 },
+        { name: 'سارة المتفوقة', branch: 'فرع البنات', xp: 390 },
+        { name: 'يوسف التقني', branch: 'فرع البنين', xp: 280 }
+      ];
+      let leaderboard = loadStore('tg_games_lb', DEFAULT_LEADERBOARD);
+
+      const BADGES_META = [
+        { id: 'start', title: 'نجم البداية', icon: 'star' },
+        { id: 'quiz_pro', title: 'بطل الحلبة', icon: 'sparkles' },
+        { id: 'rocket_ace', title: 'قائد الصاروخ', icon: 'rocket' },
+        { id: 'mem_master', title: 'ذاكرة فولاذية', icon: 'brain' },
+        { id: 'blitz_fast', title: 'برق السرعة', icon: 'zap' },
+        { id: 'legend', title: 'أسطورة الغد', icon: 'crown' }
+      ];
+
+      function unlockBadge(id) {
+        if (player.badges.indexOf(id) === -1) {
+          player.badges.push(id);
+          const meta = BADGES_META.find(function (b) { return b.id === id; });
+          if (meta) toast('🏆 فتحت وساماً جديداً: ' + meta.title + '!', 'win');
+          saveStore('tg_games_player', player);
+          renderHubProfile();
+        }
+      }
+
+      function addXP(amount) {
+        const mult = player.aiDiff === 2 ? 1.5 : 1;
+        const gained = Math.round(amount * mult);
+        player.xp += gained;
+        if (player.xp >= 300) unlockBadge('legend');
+        // Update player entry on leaderboard
+        const existing = leaderboard.find(function (r) { return r.name === player.name; });
+        if (existing) {
+          existing.xp = Math.max(existing.xp, player.xp);
+          existing.branch = player.branch;
+        } else {
+          leaderboard.push({ name: player.name, branch: player.branch, xp: player.xp });
+        }
+        leaderboard.sort(function (a, b) { return b.xp - a.xp; });
+        leaderboard = leaderboard.slice(0, 6);
+        saveStore('tg_games_player', player);
+        saveStore('tg_games_lb', leaderboard);
+        renderHubProfile();
+        return gained;
+      }
+
+      function renderHubProfile() {
+        const lvl = Math.floor(player.xp / 100) + 1;
+        const rem = player.xp % 100;
+        const ranks = ['مستكشف ذكي', 'باحث متميز', 'مبدع طلائع الغد', 'عبقري طلائع الغد', 'أسطورة الابتكار'];
+        const rankName = ranks[Math.min(lvl - 1, ranks.length - 1)];
+        const diffLabels = ['مبسّط (تكيفي)', 'متوسط (تلقائي)', 'عبقري 1.5× XP'];
+
+        document.getElementById('hdr-xp').textContent = player.xp + ' XP';
+        document.getElementById('player-level').textContent = String(lvl);
+        document.getElementById('player-name-display').textContent = player.name;
+        document.getElementById('player-rank-badge').textContent = rankName;
+        document.getElementById('xp-bar').style.width = Math.max(8, rem) + '%';
+        document.getElementById('xp-text').textContent = rem + ' / 100 XP';
+        document.getElementById('ai-diff-label').textContent = diffLabels[player.aiDiff] || diffLabels[1];
+
+        document.querySelectorAll('.hub-stage-btn').forEach(function (b) {
+          const act = b.getAttribute('data-stage') === player.stage;
+          b.className = 'hub-stage-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all ' +
+            (act ? 'bg-gold-400 text-plum-950' : 'text-plum-200 hover:text-white');
+        });
+
+        // Badges
+        const bg = document.getElementById('badges-grid');
+        if (bg) {
+          bg.innerHTML = BADGES_META.map(function (b) {
+            const has = player.badges.indexOf(b.id) !== -1;
+            return (
+              '<div class="p-2.5 rounded-2xl text-center border ' +
+                (has ? 'bg-gold-400/15 border-gold-400/60 text-gold-200' : 'bg-plum-950/60 border-plum-800 text-plum-500 opacity-60') + '">' +
+                '<i data-lucide="' + b.icon + '" class="w-5 h-5 mx-auto mb-1"></i>' +
+                '<p class="text-[10px] font-extrabold leading-tight">' + b.title + '</p>' +
+              '</div>'
+            );
+          }).join('');
+        }
+
+        // Leaderboard
+        const lb = document.getElementById('leaderboard-list');
+        if (lb) {
+          lb.innerHTML = leaderboard.slice(0, 4).map(function (r, i) {
+            const isMe = r.name === player.name;
+            return (
+              '<div class="flex items-center justify-between px-3 py-2 rounded-xl border ' +
+                (isMe ? 'bg-gold-400/15 border-gold-400/50' : 'bg-plum-950/60 border-plum-800') + '">' +
+                '<div class="flex items-center gap-2.5 min-w-0">' +
+                  '<span class="w-6 h-6 rounded-lg bg-plum-800 text-gold-300 font-black text-xs flex items-center justify-center shrink-0">' + (i + 1) + '</span>' +
+                  '<div class="min-w-0">' +
+                    '<p class="text-xs font-extrabold text-white truncate">' + escapeHtml(r.name) + '</p>' +
+                    '<p class="text-[10px] text-plum-300">' + escapeHtml(r.branch) + '</p>' +
+                  '</div>' +
+                '</div>' +
+                '<span class="text-xs font-black text-gold-300 shrink-0">' + r.xp + ' XP</span>' +
+              '</div>'
+            );
+          }).join('');
+        }
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      function escapeHtml(s) {
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      // ---------- View Switching ----------
+      let currentView = 'hub';
+      function openView(viewId) {
+        stopAllTimers();
+        currentView = viewId;
+        document.querySelectorAll('.view-section').forEach(function (sec) {
+          sec.classList.toggle('active', sec.id === 'view-' + viewId);
+        });
+        document.querySelectorAll('.m-nav-btn').forEach(function (btn) {
+          const act = btn.getAttribute('data-quick-view') === viewId;
+          btn.className = 'm-nav-btn flex flex-col items-center py-1 rounded-xl transition-all ' +
+            (act ? 'text-gold-300 bg-plum-800/80 font-extrabold' : 'text-plum-300 font-bold');
+        });
+        if (viewId === 'quiz') startQuizSession();
+        if (viewId === 'rocket') resizeRocketCanvas();
+        if (viewId === 'memory') initMemoryGame();
+        if (viewId === 'blitz') resetBlitzUI();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function stopAllTimers() {
+        if (quizTimerId) { clearInterval(quizTimerId); quizTimerId = null; }
+        if (blitzTimerId) { clearInterval(blitzTimerId); blitzTimerId = null; }
+        if (rocketRaf) { cancelAnimationFrame(rocketRaf); rocketRaf = null; rocketRunning = false; }
+      }
+
+      // ============================================================
+      // GAME 1: SPEED GENIUS ARENA (Adaptive AI + Gemini Generator)
+      // ============================================================
+      const QUESTION_BANKS = {
+        primary: [
+          { q: 'كم يساوي ناتج ضرب 7 × 6؟', opts: ['42', '36', '48', '38'], ans: 0, sub: 'رياضيات', hint: 'أضف 7 إلى ناتج 7 × 5 (35).' },
+          { q: 'ما الكوكب الذي يُسمى بالكوكب الأحمر؟', opts: ['الزهرة', 'المريخ', 'المشتري', 'عطارد'], ans: 1, sub: 'علوم', hint: 'يتميز بلون تربته الغنية بأكسيد الحديد.' },
+          { q: 'كم عدد أركان الإسلام؟', opts: ['4 أركان', '5 أركان', '6 أركان', '7 أركان'], ans: 1, sub: 'تربية إسلامية', hint: 'تبدأ بالشهادتين وتنتهي بالحج.' },
+          { q: 'ما جمع كلمة «كتاب» في اللغة العربية؟', opts: ['كاتبون', 'كُتب', 'مكاتب', 'كتابات'], ans: 1, sub: 'لغة عربية', hint: 'جمع تكسير من 3 حروف.' },
+          { q: 'ما الغاز الذي تتنفسه الكائنات الحية وتنتجه النباتات؟', opts: ['الأكسجين', 'الهيليوم', 'النيتروجين', 'النيون'], ans: 0, sub: 'علوم', hint: 'رمزه الكيميائي O₂.' },
+          { q: 'كم دقيقة في الساعة الواحدة؟', opts: ['45 دقيقة', '50 دقيقة', '60 دقيقة', '100 دقيقة'], ans: 2, sub: 'رياضيات', hint: 'تساوي نصف 120.' }
+        ],
+        basic: [
+          { q: 'ما الرمز الكيميائي لعنصر الصوديوم؟', opts: ['So', 'Na', 'S', 'Sd'], ans: 1, sub: 'كيمياء', hint: 'مشتق من اسمه اللاتيني Natrium.' },
+          { q: 'إذا كان مجموع زوايا المثلث 180°، ولدينا زاويتان 60° و70°، فكم الزاوية الثالثة؟', opts: ['40°', '50°', '60°', '45°'], ans: 1, sub: 'رياضيات', hint: 'اطرح 130 من 180.' },
+          { q: 'أي جزء في الحاسوب يُعرف بعقل الجهاز المسؤول عن المعالجة؟', opts: ['القرص الصلب', 'المعالج CPU', 'الشاشة', 'الطابعة'], ans: 1, sub: 'تقنية', hint: 'اختصاره ثلاث حروف تبدأ بـ C.' },
+          { q: 'ما وحدة قياس القوة في النظام الدولي؟', opts: ['الجول', 'النيوتن', 'الواط', 'الأمبير'], ans: 1, sub: 'فيزياء', hint: 'سُمّيت باسم العالم إسحاق...' },
+          { q: 'ما إعراب كلمة «المجتهدُ» في جملة: نجح الطالبُ المجتهدُ؟', opts: ['فاعل مرفوع', 'نعت (صفة) مرفوع', 'مفعول به', 'خبر مرفوع'], ans: 1, sub: 'لغة عربية', hint: 'تصف كلمة الطالب وتتبعها في الإعراب.' },
+          { q: 'ما العملية التي يصنع بها النبات غذاءه باستخدام ضوء الشمس؟', opts: ['التبخر', 'البناء الضوئي', 'التكثف', 'الاحتراق'], ans: 1, sub: 'أحياء', hint: 'تحدث في البلاستيدات الخضراء.' }
+        ],
+        secondary: [
+          { q: 'وفق قانون نيوتن الثاني (F = m × a)، ما القوة اللازمة لتسريع جسم كتلته 4 كجم بعجلة 5 م/ث²؟', opts: ['9 نيوتن', '20 نيوتن', '15 نيوتن', '25 نيوتن'], ans: 1, sub: 'فيزياء', hint: 'اضرب الكتلة في التسارع مباشرة.' },
+          { q: 'ما مشتقة الدالة f(x) = 3x² + 5 بالنسبة إلى x؟', opts: ['6x', '3x', '6x + 5', 'x²'], ans: 0, sub: 'رياضيات', hint: 'مشتقة الثابت صفر، واضرب الأس في المعامل.' },
+          { q: 'ما العدد الذري لعنصر الكربون (C)؟', opts: ['4', '6', '8', '12'], ans: 1, sub: 'كيمياء', hint: 'يقع في المجموعة 14 ولديه 6 بروتونات.' },
+          { q: 'في الذكاء الاصطناعي، ماذا يعني اختصار (AR) المستخدم في مشاريع المسابقة؟', opts: ['الواقع الافتراضي', 'الواقع المعزز', 'الروبوت الآلي', 'التحليل السريع'], ans: 1, sub: 'تقنية AI', hint: 'Augmented Reality.' },
+          { q: 'أي عضية في الخلية تُعرف بـ «مصنع الطاقة» لإنتاج ATP؟', opts: ['الرايبوسوم', 'الميتوكندريا', 'النواة', 'الفجوة العصارية'], ans: 1, sub: 'أحياء', hint: 'تحدث فيها عملية التنفس الخلوي.' },
+          { q: 'ما قيمة log₁₀(1000)؟', opts: ['2', '3', '4', '10'], ans: 1, sub: 'رياضيات', hint: '10 أس كم يساوي 1000؟' }
+        ]
+      };
+
+      let quizQuestions = [];
+      let quizIdx = 0;
+      let quizScore = 0;
+      let quizStreak = 0;
+      let quizTime = 15;
+      let quizTimerId = null;
+      let quizAnswered = false;
+      let used5050 = false;
+      let usedHint = false;
+
+      function startQuizSession(customQuestions) {
+        quizQuestions = customQuestions || QUESTION_BANKS[player.stage].slice();
+        quizIdx = 0;
+        quizScore = 0;
+        quizStreak = 0;
+        used5050 = false;
+        usedHint = false;
+        document.getElementById('btn-lifeline-5050').disabled = false;
+        document.getElementById('btn-lifeline-5050').classList.remove('opacity-40');
+        document.getElementById('btn-lifeline-hint').disabled = false;
+        document.getElementById('btn-lifeline-hint').classList.remove('opacity-40');
+        renderQuizQuestion();
+      }
+
+      function renderQuizQuestion() {
+        if (quizTimerId) { clearInterval(quizTimerId); quizTimerId = null; }
+        if (quizIdx >= quizQuestions.length) {
+          const xpEarned = addXP(Math.max(20, Math.round(quizScore / 2)));
+          if (quizScore >= 80) unlockBadge('quiz_pro');
+          sfxWin();
+          document.getElementById('quiz-question').textContent = 'أحسنت يا بطل! أنهيت جولة حلبة العباقرة 🎉';
+          document.getElementById('quiz-options').innerHTML =
+            '<div class="col-span-full p-5 rounded-2xl bg-plum-950/70 border border-gold-400/40 text-center space-y-2">' +
+              '<p class="text-2xl font-black text-gold-300">' + quizScore + ' نقطة</p>' +
+              '<p class="text-xs text-emerald-300 font-bold">ربحت +' + xpEarned + ' XP في رصيدك!</p>' +
+              '<button type="button" id="btn-quiz-replay" class="mt-2 px-6 py-2 rounded-xl gold-btn font-black text-xs">جولة جديدة</button>' +
+            '</div>';
+          document.getElementById('quiz-feedback').classList.add('hidden');
+          document.getElementById('btn-quiz-next').classList.add('hidden');
+          const replayBtn = document.getElementById('btn-quiz-replay');
+          if (replayBtn) replayBtn.addEventListener('click', function () { startQuizSession(); });
+          return;
+        }
+
+        const item = quizQuestions[quizIdx];
+        quizAnswered = false;
+        quizTime = player.aiDiff === 2 ? 12 : (player.aiDiff === 0 ? 20 : 15);
+        document.getElementById('quiz-progress-label').textContent = 'السؤال ' + (quizIdx + 1) + ' من ' + quizQuestions.length;
+        document.getElementById('quiz-subject-tag').textContent = item.sub || 'تحدي ذكي';
+        document.getElementById('quiz-score-pill').textContent = quizScore + ' نقطة';
+        document.getElementById('quiz-streak-pill').textContent = '🔥 سلسلة: ' + quizStreak;
+        document.getElementById('quiz-question').textContent = item.q;
+        document.getElementById('quiz-feedback').classList.add('hidden');
+        document.getElementById('btn-quiz-next').classList.add('hidden');
+
+        const optsEl = document.getElementById('quiz-options');
+        optsEl.innerHTML = item.opts.map(function (opt, i) {
+          return (
+            '<button type="button" data-opt="' + i + '" class="quiz-opt-btn text-right p-3.5 rounded-2xl bg-plum-950/80 hover:bg-plum-800 border border-plum-700 hover:border-gold-400 text-xs md:text-sm font-bold text-white transition-all flex items-center gap-2.5">' +
+              '<span class="w-7 h-7 rounded-lg bg-plum-800 text-gold-300 font-black text-xs flex items-center justify-center shrink-0">' + (i + 1) + '</span>' +
+              '<span>' + escapeHtml(opt) + '</span>' +
+            '</button>'
+          );
+        }).join('');
+
+        updateQuizTimerUI(quizTime, quizTime);
+        const maxT = quizTime;
+        quizTimerId = setInterval(function () {
+          quizTime -= 1;
+          updateQuizTimerUI(quizTime, maxT);
+          if (quizTime <= 0) {
+            clearInterval(quizTimerId);
+            quizTimerId = null;
+            handleQuizAnswer(-1);
+          }
+        }, 1000);
+      }
+
+      function updateQuizTimerUI(t, maxT) {
+        document.getElementById('quiz-timer-label').textContent = Math.max(0, t) + ' ث';
+        document.getElementById('quiz-timer-bar').style.width = Math.max(0, (t / maxT) * 100) + '%';
+      }
+
+      function handleQuizAnswer(chosen) {
+        if (quizAnswered) return;
+        quizAnswered = true;
+        if (quizTimerId) { clearInterval(quizTimerId); quizTimerId = null; }
+
+        const item = quizQuestions[quizIdx];
+        const isCorrect = chosen === item.ans;
+        const fb = document.getElementById('quiz-feedback');
+
+        document.querySelectorAll('.quiz-opt-btn').forEach(function (btn) {
+          const i = Number(btn.getAttribute('data-opt'));
+          btn.disabled = true;
+          if (i === item.ans) {
+            btn.className = 'quiz-opt-btn text-right p-3.5 rounded-2xl bg-emerald-600/30 border-2 border-emerald-400 text-xs md:text-sm font-black text-white flex items-center gap-2.5';
+          } else if (i === chosen) {
+            btn.className = 'quiz-opt-btn text-right p-3.5 rounded-2xl bg-rose-600/30 border-2 border-rose-400 text-xs md:text-sm font-bold text-rose-100 flex items-center gap-2.5';
+          } else {
+            btn.classList.add('opacity-50');
+          }
+        });
+
+        if (isCorrect) {
+          quizStreak += 1;
+          const pts = 20 + quizTime + (quizStreak >= 3 ? 10 : 0);
+          quizScore += pts;
+          if (quizStreak >= 3 && player.aiDiff < 2) {
+            player.aiDiff = 2;
+            toast('🧠 الذكاء التكيفي رقّاك لمستوى «عبقري» (1.5× XP)!', 'win');
+          }
+          sfxCorrect();
+          fb.className = 'p-3 rounded-2xl text-xs font-bold bg-emerald-500/20 border border-emerald-400/40 text-emerald-200';
+          fb.textContent = 'إجابة رائعة! +' + pts + ' نقطة ' + (quizStreak >= 3 ? '🔥 (مكافأة السلسلة!)' : '');
+        } else {
+          quizStreak = 0;
+          if (player.aiDiff > 0) player.aiDiff -= 1;
+          sfxWrong();
+          fb.className = 'p-3 rounded-2xl text-xs font-bold bg-rose-500/20 border border-rose-400/40 text-rose-200';
+          fb.textContent = (chosen === -1 ? 'انتهى الوقت! ' : 'إجابة غير صحيحة. ') + 'الإجابة الصحيحة هي: ' + item.opts[item.ans];
+        }
+        fb.classList.remove('hidden');
+        document.getElementById('quiz-score-pill').textContent = quizScore + ' نقطة';
+        document.getElementById('quiz-streak-pill').textContent = '🔥 سلسلة: ' + quizStreak;
+        document.getElementById('btn-quiz-next').classList.remove('hidden');
+        renderHubProfile();
+      }
+
+      async function generateAiQuestions() {
+        const topic = document.getElementById('ai-topic-input').value.trim();
+        if (!topic) {
+          toast('اكتب موضوعاً أو درساً أولاً ليولّد الذكاء الاصطناعي أسئلة عنه', 'info');
+          return;
+        }
+        const key = loadStore('tg_gemini_key', '');
+        const btn = document.getElementById('btn-gen-ai-quiz');
+        btn.disabled = true;
+        btn.textContent = 'جاري التوليد...';
+
+        if (key && key.length > 10) {
+          try {
+            const prompt = 'أنشئ 4 أسئلة اختيار من متعدد باللغة العربية لطلاب المدارس حول موضوع: "' + topic + '". أعد النتيجة بصيغة JSON فقط كمصفوفة كائنات بهذا الشكل الدقيق بدون أي نص إضافي: [{"q":"السؤال","opts":["خيار1","خيار2","خيار3","خيار4"],"ans":0,"sub":"' + topic + '","hint":"تلميح قصير"}]';
+            const resp = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' + encodeURIComponent(key), {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }] })
+            });
+            if (resp.ok) {
+              const data = await resp.json();
+              const txt = data.candidates[0].content.parts[0].text;
+              const match = txt.match(/\[[\s\S]*\]/);
+              if (match) {
+                const parsed = JSON.parse(match[0]);
+                if (Array.isArray(parsed) && parsed.length > 0) {
+                  toast('✨ ولّد Gemini AI أسئلة جديدة حول: ' + topic, 'win');
+                  startQuizSession(parsed);
+                  btn.disabled = false;
+                  btn.innerHTML = '<i data-lucide="sparkles" class="w-3.5 h-3.5"></i><span>توليد بالذكاء الاصطناعي</span>';
+                  if (window.lucide) window.lucide.createIcons();
+                  return;
+                }
+              }
+            }
+          } catch (e) {}
+        }
+
+        // Smart Instant Fallback Generator
+        const smartGenerated = [
+          { q: 'ما الهدف الأساسي من دراسة موضوع «' + topic + '» في المناهج الحديثة؟', opts: ['تنمية التفكير العلمي والتطبيق العملي', 'الحفظ الآلي بدون فهم', 'تجاهل التجارب', 'إلغاء التحليل'], ans: 0, sub: topic, hint: 'التعلم الحديث يركز على الفهم والتطبيق.' },
+          { q: 'أي أسلوب يُعد الأفضل لإتقان «' + topic + '» قبل الاختبار؟', opts: ['الاسترجاع النشط وحل التمارين', 'القراءة السريعة مرة واحدة فقط', 'ترك المراجعة ليلة الاختبار', 'تجاهل الأمثلة التطبيقية'], ans: 0, sub: topic, hint: 'التدريب العملي يثبّت المعلومة.' },
+          { q: 'كيف يساعد الذكاء الاصطناعي الطالب في فهم «' + topic + '»؟', opts: ['بتبسيط المفاهيم وتوليد اختبارات تفاعلية', 'بالغش في الاختبار', 'بحذف المنهج', 'بإيقاف التفكير'], ans: 0, sub: topic, hint: 'الذكاء الاصطناعي معلم مساعد ذكي.' }
+        ];
+        toast('✨ تم توليد جولة ذكية مخصصة حول: ' + topic, 'win');
+        startQuizSession(smartGenerated);
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="sparkles" class="w-3.5 h-3.5"></i><span>توليد بالذكاء الاصطناعي</span>';
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      // ============================================================
+      // GAME 2: MATH ROCKET ARCADE (Real 2D HTML5 Canvas Game)
+      // ============================================================
+      let rocketCanvas = null;
+      let rocketCtx = null;
+      let rocketRaf = null;
+      let rocketRunning = false;
+      let rocketLane = 1; // 0=right, 1=center, 2=left (RTL intuitive)
+      let rocketX = 0;
+      let rocketScore = 0;
+      let rocketLives = 3;
+      let rocketWave = null;
+      let rocketStars = [];
+      let rocketParticles = [];
+      let rocketEqText = '';
+
+      function resizeRocketCanvas() {
+        rocketCanvas = document.getElementById('rocket-canvas');
+        const wrap = document.getElementById('rocket-canvas-wrap');
+        if (!rocketCanvas || !wrap) return;
+        rocketCanvas.width = wrap.clientWidth;
+        rocketCanvas.height = wrap.clientHeight;
+        rocketCtx = rocketCanvas.getContext('2d');
+        rocketX = getLaneX(rocketLane);
+        if (!rocketStars.length) {
+          for (let i = 0; i < 45; i++) {
+            rocketStars.push({
+              x: Math.random() * rocketCanvas.width,
+              y: Math.random() * rocketCanvas.height,
+              r: Math.random() * 1.8 + 0.6,
+              s: Math.random() * 1.4 + 0.4
+            });
+          }
+        }
+        drawRocketFrame();
+      }
+
+      function getLaneX(lane) {
+        if (!rocketCanvas) return 150;
+        const w = rocketCanvas.width;
+        // RTL: lane 0 = right, lane 1 = center, lane 2 = left
+        if (lane === 0) return w * 0.80;
+        if (lane === 1) return w * 0.50;
+        return w * 0.20;
+      }
+
+      function spawnRocketWave() {
+        const diff = player.aiDiff;
+        const maxNum = diff === 0 ? 9 : (diff === 1 ? 12 : 16);
+        const ops = diff === 0 ? ['+', '-'] : ['+', '-', '×'];
+        const op = ops[Math.floor(Math.random() * ops.length)];
+        let a = Math.floor(Math.random() * maxNum) + 2;
+        let b = Math.floor(Math.random() * (op === '×' ? 9 : maxNum)) + 2;
+        if (op === '-' && b > a) { const t = a; a = b; b = t; }
+        const ans = op === '+' ? a + b : (op === '-' ? a - b : a * b);
+        rocketEqText = a + ' ' + op + ' ' + b + ' = ?';
+        document.getElementById('rocket-equation').textContent = rocketEqText;
+
+        const correctLane = Math.floor(Math.random() * 3);
+        const vals = [0, 0, 0];
+        vals[correctLane] = ans;
+        for (let i = 0; i < 3; i++) {
+          if (i !== correctLane) {
+            let fake = ans + (Math.floor(Math.random() * 9) - 4);
+            if (fake === ans || fake < 0 || vals.indexOf(fake) !== -1) fake = ans + i + 3;
+            vals[i] = fake;
+          }
+        }
+        rocketWave = {
+          y: -40,
+          speed: 2.1 + Math.min(2.5, rocketScore / 120) + (diff * 0.35),
+          correctLane: correctLane,
+          vals: vals
+        };
+      }
+
+      function startRocketGame() {
+        initAudio();
+        sfxClick();
+        resizeRocketCanvas();
+        rocketScore = 0;
+        rocketLives = 3;
+        rocketLane = 1;
+        rocketX = getLaneX(1);
+        rocketParticles = [];
+        rocketRunning = true;
+        document.getElementById('rocket-overlay').classList.add('hidden');
+        updateRocketHUD();
+        spawnRocketWave();
+        if (rocketRaf) cancelAnimationFrame(rocketRaf);
+        rocketLoop();
+      }
+
+      function updateRocketHUD() {
+        document.getElementById('rocket-score').textContent = rocketScore + ' نقطة';
+        document.getElementById('rocket-lives').textContent = '❤️'.repeat(Math.max(0, rocketLives)) || '💔';
+      }
+
+      function burstParticles(x, y, color) {
+        for (let i = 0; i < 18; i++) {
+          rocketParticles.push({
+            x: x, y: y,
+            vx: (Math.random() - 0.5) * 6,
+            vy: (Math.random() - 0.5) * 6,
+            life: 24,
+            color: color
+          });
+        }
+      }
+
+      function rocketLoop() {
+        if (!rocketRunning) return;
+        const w = rocketCanvas.width;
+        const h = rocketCanvas.height;
+
+        // Smooth ship movement
+        const targetX = getLaneX(rocketLane);
+        rocketX += (targetX - rocketX) * 0.22;
+
+        // Stars
+        rocketStars.forEach(function (st) {
+          st.y += st.s * 1.5;
+          if (st.y > h) { st.y = 0; st.x = Math.random() * w; }
+        });
+
+        // Wave movement & collision
+        if (rocketWave) {
+          rocketWave.y += rocketWave.speed;
+          const shipY = h - 62;
+          if (rocketWave.y >= shipY - 26 && rocketWave.y <= shipY + 18) {
+            if (rocketLane === rocketWave.correctLane) {
+              rocketScore += 25;
+              sfxCorrect();
+              burstParticles(rocketX, shipY, '#D4AF37');
+              if (rocketScore >= 100) unlockBadge('rocket_ace');
+            } else {
+              rocketLives -= 1;
+              sfxWrong();
+              burstParticles(rocketX, shipY, '#F43F5E');
+            }
+            updateRocketHUD();
+            if (rocketLives <= 0) {
+              rocketRunning = false;
+              const xp = addXP(Math.max(15, Math.round(rocketScore / 3)));
+              document.getElementById('rocket-overlay-title').textContent = 'انتهت الرحلة! نتيجتك: ' + rocketScore + ' نقطة';
+              document.getElementById('rocket-overlay-sub').textContent = 'ربحت +' + xp + ' XP في رصيدك! هل تستطيع كسر رقمك القياسي؟';
+              document.getElementById('btn-rocket-start').textContent = 'انطلق مجدداً 🚀';
+              document.getElementById('rocket-overlay').classList.remove('hidden');
+              drawRocketFrame();
+              return;
+            }
+            spawnRocketWave();
+          } else if (rocketWave.y > h + 30) {
+            spawnRocketWave();
+          }
+        }
+
+        // Particles
+        rocketParticles.forEach(function (p) { p.x += p.vx; p.y += p.vy; p.life -= 1; });
+        rocketParticles = rocketParticles.filter(function (p) { return p.life > 0; });
+
+        drawRocketFrame();
+        rocketRaf = requestAnimationFrame(rocketLoop);
+      }
+
+      function drawRocketFrame() {
+        if (!rocketCtx || !rocketCanvas) return;
+        const w = rocketCanvas.width;
+        const h = rocketCanvas.height;
+        const ctx = rocketCtx;
+
+        // Space background
+        const grad = ctx.createLinearGradient(0, 0, 0, h);
+        grad.addColorStop(0, '#160317');
+        grad.addColorStop(1, '#3B0A3C');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Lane dividers
+        ctx.strokeStyle = 'rgba(212, 175, 55, 0.14)';
+        ctx.setLineDash([8, 8]);
+        ctx.beginPath();
+        ctx.moveTo(w / 3, 0); ctx.lineTo(w / 3, h);
+        ctx.moveTo((w * 2) / 3, 0); ctx.lineTo((w * 2) / 3, h);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Stars
+        ctx.fillStyle = 'rgba(243, 227, 168, 0.7)';
+        rocketStars.forEach(function (st) {
+          ctx.beginPath();
+          ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Answer Gates
+        if (rocketWave) {
+          const gateW = Math.min(92, w * 0.26);
+          const gateH = 44;
+          for (let lane = 0; lane < 3; lane++) {
+            const gx = getLaneX(lane) - gateW / 2;
+            const gy = rocketWave.y - gateH / 2;
+            ctx.fillStyle = 'rgba(74, 14, 78, 0.92)';
+            ctx.strokeStyle = '#D4AF37';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(gx, gy, gateW, gateH, 12);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = '900 18px Cairo, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(String(rocketWave.vals[lane]), getLaneX(lane), rocketWave.y + 1);
+          }
+        }
+
+        // Rocket Ship
+        const sy = h - 62;
+        ctx.save();
+        ctx.translate(rocketX, sy);
+        // Flame
+        ctx.fillStyle = '#F59E0B';
+        ctx.beginPath();
+        ctx.moveTo(-7, 18); ctx.lineTo(7, 18); ctx.lineTo(0, 32 + Math.random() * 8);
+        ctx.closePath(); ctx.fill();
+        // Body
+        ctx.fillStyle = '#E8C967';
+        ctx.beginPath();
+        ctx.moveTo(0, -24); ctx.quadraticCurveTo(16, -2, 12, 18);
+        ctx.lineTo(-12, 18); ctx.quadraticCurveTo(-16, -2, 0, -24);
+        ctx.closePath(); ctx.fill();
+        // Window
+        ctx.fillStyle = '#3B0A3C';
+        ctx.beginPath();
+        ctx.arc(0, -3, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+
+        // Particles
+        rocketParticles.forEach(function (p) {
+          ctx.globalAlpha = p.life / 24;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+      }
+
+      // ============================================================
+      // GAME 3: SCIENCE MEMORY TOWER
+      // ============================================================
+      const MEMORY_DECKS = {
+        science: [
+          ['H₂O', 'الماء'], ['Au', 'الذهب'], ['F = m×a', 'نيوتن الثاني'],
+          ['O₂', 'الأكسجين'], ['NaCl', 'ملح الطعام'], ['ATP', 'طاقة الخلية']
+        ],
+        math: [
+          ['9 × 8', '72'], ['√144', '12'], ['π', '3.14'],
+          ['2⁵', '32'], ['180°', 'زوايا المثلث'], ['15 × 4', '60']
+        ],
+        tech: [
+          ['AI', 'الذكاء الاصطناعي'], ['AR', 'الواقع المعزز'], ['CPU', 'المعالج'],
+          ['HTML', 'هيكل الويب'], ['URL', 'عنوان الموقع'], ['QR', 'الرمز السريع']
+        ]
+      };
+
+      let memCards = [];
+      let memFlipped = [];
+      let memMatched = 0;
+      let memMoves = 0;
+      let memLocked = false;
+
+      function initMemoryGame() {
+        const deckKey = document.getElementById('mem-deck-select').value || 'science';
+        const pairs = MEMORY_DECKS[deckKey];
+        memCards = [];
+        pairs.forEach(function (pair, idx) {
+          memCards.push({ uid: idx + 'a', pairId: idx, text: pair[0], matched: false });
+          memCards.push({ uid: idx + 'b', pairId: idx, text: pair[1], matched: false });
+        });
+        // Shuffle
+        for (let i = memCards.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = memCards[i]; memCards[i] = memCards[j]; memCards[j] = tmp;
+        }
+        memFlipped = [];
+        memMatched = 0;
+        memMoves = 0;
+        memLocked = false;
+        renderMemoryGrid();
+      }
+
+      function renderMemoryGrid() {
+        document.getElementById('mem-moves').textContent = 'المحاولات: ' + memMoves;
+        document.getElementById('mem-pairs').textContent = memMatched + ' / 6';
+        const grid = document.getElementById('memory-grid');
+        grid.innerHTML = memCards.map(function (c, i) {
+          const isFlipped = memFlipped.indexOf(i) !== -1;
+          return (
+            '<button type="button" data-mem-idx="' + i + '" class="memory-card ' + (isFlipped ? 'flipped ' : '') + (c.matched ? 'matched' : '') + '">' +
+              '<div class="memory-inner">' +
+                '<div class="memory-face memory-back">' +
+                  '<span class="text-gold-300 font-black text-xl">؟</span>' +
+                '</div>' +
+                '<div class="memory-face memory-front">' +
+                  '<span class="text-xs md:text-sm font-black leading-tight">' + escapeHtml(c.text) + '</span>' +
+                '</div>' +
+              '</div>' +
+            '</button>'
+          );
+        }).join('');
+      }
+
+      function handleMemoryClick(idx) {
+        if (memLocked) return;
+        const card = memCards[idx];
+        if (!card || card.matched || memFlipped.indexOf(idx) !== -1) return;
+        sfxClick();
+        memFlipped.push(idx);
+        renderMemoryGrid();
+
+        if (memFlipped.length === 2) {
+          memMoves += 1;
+          memLocked = true;
+          const c1 = memCards[memFlipped[0]];
+          const c2 = memCards[memFlipped[1]];
+          if (c1.pairId === c2.pairId) {
+            c1.matched = true;
+            c2.matched = true;
+            memMatched += 1;
+            sfxCorrect();
+            setTimeout(function () {
+              memFlipped = [];
+              memLocked = false;
+              renderMemoryGrid();
+              if (memMatched === 6) {
+                const xp = addXP(55);
+                unlockBadge('mem_master');
+                sfxWin();
+                toast('🎉 أتممت برج الذاكرة في ' + memMoves + ' محاولة! (+' + xp + ' XP)', 'win');
+              }
+            }, 380);
+          } else {
+            sfxWrong();
+            setTimeout(function () {
+              memFlipped = [];
+              memLocked = false;
+              renderMemoryGrid();
+            }, 780);
+          }
+        }
+      }
+
+      // ============================================================
+      // GAME 4: LIGHTNING TRUE / FALSE BLITZ
+      // ============================================================
+      const BLITZ_ITEMS = [
+        { s: 'الضوء أسرع من الصوت في الفراغ.', a: true },
+        { s: 'عدد كواكب المجموعة الشمسية 12 كوكباً.', a: false },
+        { s: 'الواقع المعزز (AR) يدمج عناصر رقمية مع العالم الحقيقي عبر الكاميرا.', a: true },
+        { s: 'الرمز الكيميائي للحديد هو Fe.', a: true },
+        { s: 'العدد 17 عدد زوجي يقبل القسمة على 2.', a: false },
+        { s: 'الشمس نجم وليست كوكباً.', a: true },
+        { s: 'تُقاس المقاومة الكهربائية بوحدة الأوم.', a: true },
+        { s: 'جسم الإنسان البالغ يحتوي على 50 عظمة فقط.', a: false },
+        { s: 'تضم مدارس طلائع الغد فرع البنين وفرع البنات.', a: true },
+        { s: 'لغة HTML تُستخدم لبناء هيكل صفحات الويب.', a: true },
+        { s: 'المثلث القائم الزاوية يحتوي على زاويتين قائمتين.', a: false },
+        { s: 'الذهب عنصر فلزي موصل جيد للكهرباء.', a: true }
+      ];
+
+      let blitzTime = 30;
+      let blitzScore = 0;
+      let blitzCombo = 0;
+      let blitzIdx = 0;
+      let blitzTimerId = null;
+      let blitzPool = [];
+
+      function resetBlitzUI() {
+        if (blitzTimerId) { clearInterval(blitzTimerId); blitzTimerId = null; }
+        document.getElementById('blitz-start-box').classList.remove('hidden');
+        document.getElementById('blitz-play-box').classList.add('hidden');
+        document.getElementById('blitz-timer').textContent = '⏱️ 30 ث';
+        document.getElementById('blitz-score').textContent = '0 نقطة';
+      }
+
+      function startBlitz() {
+        initAudio();
+        sfxClick();
+        blitzTime = 30;
+        blitzScore = 0;
+        blitzCombo = 0;
+        blitzIdx = 0;
+        blitzPool = BLITZ_ITEMS.slice().sort(function () { return Math.random() - 0.5; });
+        document.getElementById('blitz-start-box').classList.add('hidden');
+        document.getElementById('blitz-play-box').classList.remove('hidden');
+        document.getElementById('blitz-last-note').textContent = '';
+        renderBlitzCard();
+
+        if (blitzTimerId) clearInterval(blitzTimerId);
+        blitzTimerId = setInterval(function () {
+          blitzTime -= 1;
+          document.getElementById('blitz-timer').textContent = '⏱️ ' + Math.max(0, blitzTime) + ' ث';
+          if (blitzTime <= 0) {
+            clearInterval(blitzTimerId);
+            blitzTimerId = null;
+            const xp = addXP(Math.max(15, Math.round(blitzScore / 2)));
+            if (blitzScore >= 80) unlockBadge('blitz_fast');
+            sfxWin();
+            toast('⚡ انتهى السباق! حققت ' + blitzScore + ' نقطة (+' + xp + ' XP)', 'win');
+            resetBlitzUI();
+          }
+        }, 1000);
+      }
+
+      function renderBlitzCard() {
+        const item = blitzPool[blitzIdx % blitzPool.length];
+        document.getElementById('blitz-statement').textContent = item.s;
+        document.getElementById('blitz-score').textContent = blitzScore + ' نقطة';
+        document.getElementById('blitz-combo').textContent = 'سلسلة: ' + blitzCombo + (blitzCombo >= 3 ? ' 🔥' : '');
+      }
+
+      function answerBlitz(val) {
+        const item = blitzPool[blitzIdx % blitzPool.length];
+        const note = document.getElementById('blitz-last-note');
+        if (item.a === val) {
+          blitzCombo += 1;
+          const pts = 10 + (blitzCombo >= 3 ? 5 : 0);
+          blitzScore += pts;
+          sfxCorrect();
+          note.textContent = '✓ ممتاز! +' + pts + ' نقطة';
+          note.className = 'text-xs font-bold min-h-[20px] text-emerald-300';
+        } else {
+          blitzCombo = 0;
+          sfxWrong();
+          note.textContent = '✗ خطأ! ركّز في العبارة التالية';
+          note.className = 'text-xs font-bold min-h-[20px] text-rose-300';
+        }
+        blitzIdx += 1;
+        renderBlitzCard();
+      }
+
+      // ---------- Bind All Events ----------
+      function bindEvents() {
+        // Sound Toggle
+        document.getElementById('btn-sound').addEventListener('click', function () {
+          soundEnabled = !soundEnabled;
+          const icon = document.getElementById('sound-icon');
+          icon.setAttribute('data-lucide', soundEnabled ? 'volume-2' : 'volume-x');
+          if (window.lucide) window.lucide.createIcons();
+          toast(soundEnabled ? 'تم تفعيل المؤثرات الصوتية 🔊' : 'تم كتم الصوت 🔇', 'info');
+        });
+
+        // Hub Stage Selector
+        document.querySelectorAll('.hub-stage-btn').forEach(function (b) {
+          b.addEventListener('click', function () {
+            player.stage = b.getAttribute('data-stage');
+            saveStore('tg_games_player', player);
+            renderHubProfile();
+            toast('تم ضبط الأسئلة على المرحلة المختارة ✅', 'info');
+          });
+        });
+
+        // Open Games & Navigation
+        document.querySelectorAll('.open-game-btn').forEach(function (b) {
+          b.addEventListener('click', function () {
+            sfxClick();
+            openView(b.getAttribute('data-open-game'));
+          });
+        });
+        document.querySelectorAll('.back-hub-btn').forEach(function (b) {
+          b.addEventListener('click', function () { sfxClick(); openView('hub'); });
+        });
+        document.querySelectorAll('.m-nav-btn').forEach(function (b) {
+          b.addEventListener('click', function () { sfxClick(); openView(b.getAttribute('data-quick-view')); });
+        });
+
+        // Player Modal
+        const pModal = document.getElementById('modal-player');
+        document.getElementById('btn-edit-player').addEventListener('click', function () {
+          document.getElementById('inp-player-name').value = player.name;
+          document.getElementById('inp-player-branch').value = player.branch;
+          pModal.classList.remove('hidden');
+        });
+        document.getElementById('btn-close-player').addEventListener('click', function () { pModal.classList.add('hidden'); });
+        document.getElementById('btn-save-player').addEventListener('click', function () {
+          const n = document.getElementById('inp-player-name').value.trim();
+          if (n) player.name = n;
+          player.branch = document.getElementById('inp-player-branch').value;
+          saveStore('tg_games_player', player);
+          renderHubProfile();
+          pModal.classList.add('hidden');
+          toast('تم حفظ ملف اللاعب ✅', 'win');
+        });
+
+        // Judge Modal
+        const jModal = document.getElementById('modal-judge');
+        document.getElementById('btn-judge-info').addEventListener('click', function () { jModal.classList.remove('hidden'); });
+        document.getElementById('btn-close-judge').addEventListener('click', function () { jModal.classList.add('hidden'); });
+        document.getElementById('btn-ok-judge').addEventListener('click', function () { jModal.classList.add('hidden'); });
+
+        // Quiz Events
+        document.getElementById('quiz-options').addEventListener('click', function (e) {
+          const btn = e.target.closest('.quiz-opt-btn');
+          if (!btn || btn.disabled) return;
+          handleQuizAnswer(Number(btn.getAttribute('data-opt')));
+        });
+        document.getElementById('btn-quiz-next').addEventListener('click', function () {
+          sfxClick();
+          quizIdx += 1;
+          renderQuizQuestion();
+        });
+        document.getElementById('btn-lifeline-5050').addEventListener('click', function () {
+          if (used5050 || quizAnswered) return;
+          used5050 = true;
+          this.disabled = true;
+          this.classList.add('opacity-40');
+          const item = quizQuestions[quizIdx];
+          let removed = 0;
+          document.querySelectorAll('.quiz-opt-btn').forEach(function (btn) {
+            const i = Number(btn.getAttribute('data-opt'));
+            if (i !== item.ans && removed < 2) {
+              btn.disabled = true;
+              btn.classList.add('opacity-20');
+              removed += 1;
+            }
+          });
+          sfxClick();
+        });
+        document.getElementById('btn-lifeline-hint').addEventListener('click', function () {
+          if (usedHint || quizAnswered) return;
+          usedHint = true;
+          this.disabled = true;
+          this.classList.add('opacity-40');
+          const item = quizQuestions[quizIdx];
+          toast('💡 تلميح ذكي: ' + (item.hint || 'فكّر بهدوء في القاعدة الأساسية!'), 'info');
+        });
+        document.getElementById('btn-gen-ai-quiz').addEventListener('click', generateAiQuestions);
+
+        // Rocket Events
+        document.getElementById('btn-rocket-start').addEventListener('click', startRocketGame);
+        document.querySelectorAll('.rocket-lane-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            rocketLane = Number(btn.getAttribute('data-lane'));
+            sfxClick();
+          });
+        });
+        window.addEventListener('keydown', function (e) {
+          if (currentView !== 'rocket' || !rocketRunning) return;
+          if (e.key === 'ArrowRight') rocketLane = Math.max(0, rocketLane - 1);
+          if (e.key === 'ArrowLeft') rocketLane = Math.min(2, rocketLane + 1);
+        });
+        window.addEventListener('resize', function () {
+          if (currentView === 'rocket') resizeRocketCanvas();
+        });
+
+        // Memory Events
+        document.getElementById('memory-grid').addEventListener('click', function (e) {
+          const card = e.target.closest('.memory-card');
+          if (!card) return;
+          handleMemoryClick(Number(card.getAttribute('data-mem-idx')));
+        });
+        document.getElementById('btn-mem-restart').addEventListener('click', initMemoryGame);
+        document.getElementById('mem-deck-select').addEventListener('change', initMemoryGame);
+
+        // Blitz Events
+        document.getElementById('btn-blitz-start').addEventListener('click', startBlitz);
+        document.getElementById('btn-blitz-true').addEventListener('click', function () { answerBlitz(true); });
+        document.getElementById('btn-blitz-false').addEventListener('click', function () { answerBlitz(false); });
+      }
+
+      window.onload = function () {
+        bindEvents();
+        renderHubProfile();
+        if (window.lucide) window.lucide.createIcons();
+      };
+    })();
+  </script>
+</body>
+</html>
